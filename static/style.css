@@ -26,6 +26,40 @@ main {
     grid-template-columns: minmax(0, 1fr);
 }
 
+#guessBoard[hidden] {
+    display: none;
+}
+
+#sessionForm:not([hidden]),
+#sessionProgress:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+#sessionLength,
+#historySelect {
+    font: inherit;
+    padding: 8px;
+}
+
+#historyPicker:not([hidden]) {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+}
+
+#historySelect {
+    max-width: 100%;
+}
+
+#sessionMeter {
+    width: min(160px, 100%);
+}
+
 #imageCanvas {
     display: block;
     width: auto;
@@ -88,6 +122,7 @@ button {
 
 .tabs {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
 }
@@ -107,31 +142,84 @@ button {
     max-width: 100%;
 }
 
-.upload-comparison {
+.image-comparison {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 24px;
 }
 
-.upload-comparison figure {
+#reviewComparison[hidden] {
+    display: none;
+}
+
+.image-comparison figure {
     margin: 0;
 }
 
-.upload-comparison img {
+.image-comparison img {
     display: block;
     width: 100%;
     height: auto;
     background: white;
 }
 
-.upload-comparison figcaption {
+.image-comparison figcaption {
     margin-top: 8px;
 }
 
 @media (max-width: 650px) {
     .images,
-    .upload-comparison {
+    .image-comparison {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.session-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 32px;
+}
+
+.session-stats dd {
+    margin: 4px 0 0;
+    font-weight: bold;
+}
+
+.round-scores {
+    max-width: 460px;
+    margin: 0 auto;
+    padding-left: 32px;
+    text-align: left;
+}
+
+.round-scores li + li {
+    margin-top: 6px;
+}
+
+.round-scores button {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.round-scores [aria-pressed="true"] {
+    background: #25486d;
+    color: white;
+}
+
+.review-selection {
+    position: relative;
+}
+
+#reviewMask {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 0, 0, 0.4);
+    mask-mode: luminance;
+    mask-size: 100% 100%;
 }

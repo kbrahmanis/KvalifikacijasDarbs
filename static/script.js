@@ -3,9 +3,8 @@
    1. CONFIGURATION
 */
 
-let IMAGE_PATH = "/images/image_";
-let HEATMAP_PATH = "/resnet_output/image_";
-let IMAGE_ID = 1;
+const IMAGE_PATH = "/images/image_";
+const HEATMAP_PATH = "/resnet_output/image_";
 const IMAGE_COUNT = 50;
 
 const API_URL = "/api/compare";
@@ -32,16 +31,41 @@ const nextButton = document.getElementById("nextButton");
 const roundLabel = document.getElementById("roundLabel");
 const guessTab = document.getElementById("guessTab");
 const uploadTab = document.getElementById("uploadTab");
-const guessPanel = document.getElementById("guessPanel");
-const uploadPanel = document.getElementById("uploadPanel");
+const resultsTab = document.getElementById("resultsTab");
+const tabs = [guessTab, uploadTab, resultsTab];
 const uploadForm = document.getElementById("uploadForm");
 const analyzeButton = document.getElementById("analyzeButton");
 const uploadStatus = document.getElementById("uploadStatus");
 const uploadResults = document.getElementById("uploadResults");
+const guessBoard = document.getElementById("guessBoard");
+const sessionForm = document.getElementById("sessionForm");
+const sessionLength = document.getElementById("sessionLength");
+const sessionProgress = document.getElementById("sessionProgress");
+const sessionCompleted = document.getElementById("sessionCompleted");
+const sessionMeter = document.getElementById("sessionMeter");
+const sessionAverage = document.getElementById("sessionAverage");
+const sessionReview = document.getElementById("sessionReview");
+const reviewHeading = document.getElementById("reviewHeading");
+const roundScores = document.getElementById("roundScores");
+const roundReview = document.getElementById("roundReview");
+const roundReviewHeading = document.getElementById("roundReviewHeading");
+const reviewOriginal = document.getElementById("reviewOriginal");
+const reviewHeatmap = document.getElementById("reviewHeatmap");
+const reviewMask = document.getElementById("reviewMask");
+const reviewStatus = document.getElementById("reviewStatus");
+const reviewComparison = document.getElementById("reviewComparison");
+const historyStatus = document.getElementById("historyStatus");
+const historyPicker = document.getElementById("historyPicker");
+const historySelect = document.getElementById("historySelect");
 
 let latestUpload = null;
 let uploadedRound = null;
 let roundNumber = 0;
+let session = null;
+const sessionHistory = [];
+let selectedSession = null;
+let historyStorageError = false;
+let reviewRequest = 0;
 
 // Invisible canvas for storing user selections
 const maskCanvas = document.createElement("canvas");
@@ -76,11 +100,28 @@ function loadImage() {
     strokePoints = [];
     hideResults();
     nextButton.hidden = true;
+    nextButton.disabled = false;
     clearButton.disabled = true;
+    submitButton.disabled = true;
     canvas.hidden = true;
-    roundLabel.textContent = uploadedRound
-        ? "Your uploaded image"
-        : `Image ${IMAGE_ID} of ${IMAGE_COUNT}`;
+    guessBoard.hidden = !uploadedRound && !session;
+    sessionForm.hidden = !guessBoard.hidden;
+    sessionProgress.hidden = !session || Boolean(uploadedRound);
+    if (guessBoard.hidden) {
+        roundLabel.textContent = "";
+        image.onload = null;
+        image.onerror = null;
+        return;
+    }
+
+    if (uploadedRound) {
+        roundLabel.textContent = "Practice round · Your uploaded image";
+        nextButton.textContent = session ? "Resume session" : "Back to sessions";
+        nextButton.hidden = false;
+    } else {
+        roundLabel.textContent = `Round ${session.index + 1} of ${session.imageIds.length}`;
+        updateSessionProgress();
+    }
 
     image.onload = () => {
         const scale = uploadedRound
@@ -99,9 +140,20 @@ function loadImage() {
         overlayCanvas.width = width;
         overlayCanvas.height = height;
 
+        if (!uploadedRound && session.pausedMask) {
+            maskContext.putImageData(session.pausedMask, 0, 0);
+            session.pausedMask = null;
+        }
+
         canvas.hidden = false;
-        clearButton.disabled = false;
+        const result = uploadedRound ? null : session.rounds[session.index];
+        const alreadyScored = Boolean(result);
+        clearButton.disabled = alreadyScored;
+        submitButton.disabled = alreadyScored;
         renderCanvas();
+        if (result) {
+            showRoundResult(result.score, result.predictions);
+        }
     };
 
     image.onerror = () => {
@@ -110,7 +162,7 @@ function loadImage() {
 
     image.src = uploadedRound
         ? uploadedRound.original
-        : IMAGE_PATH + IMAGE_ID + ".jpg";
+        : IMAGE_PATH + session.imageIds[session.index] + ".jpg";
 }
 
 
@@ -233,7 +285,7 @@ function autoFillShape() {
 */
 
 function startDrawing(event) {
-    if (!image.complete || !image.naturalWidth) return;
+    if (clearButton.disabled || !image.complete || !image.naturalWidth) return;
 
     isDrawing = true;
     canvas.setPointerCapture(event.pointerId);
@@ -348,8 +400,8 @@ async function calculateScore(maskData, image_id) {
     return result.score;
 }
 
-async function getPredictions() {
-    const imageName = IMAGE_PATH.split("/").pop() + IMAGE_ID + ".jpg";
+async function getPredictions(imageId) {
+    const imageName = IMAGE_PATH.split("/").pop() + imageId + ".jpg";
 
     const response = await fetch(
         `/api/predictions/${encodeURIComponent(imageName)}`
@@ -385,7 +437,7 @@ function displayResults(score) {
 
     heatmapImage.src = uploadedRound
         ? uploadedRound.overlay
-        : HEATMAP_PATH + IMAGE_ID + "_overlay.png";
+        : HEATMAP_PATH + session.imageIds[session.index] + "_overlay.png";
     heatmapImage.hidden = false;
     aiPredictions.hidden = false;
 }
@@ -421,8 +473,10 @@ function scoreUploadedSelection(saliencyMask) {
 async function submitSelection() {
     if (canvas.hidden || submitButton.disabled) return;
 
+    stopDrawing();
     const submittedRound = roundNumber;
     submitButton.disabled = true;
+    clearButton.disabled = true;
     nextButton.disabled = true;
     hideResults();
 
@@ -434,44 +488,256 @@ async function submitSelection() {
             predictions = uploadedRound.predictions;
             showUploadResults(uploadedRound);
         } else {
-            score = await calculateScore(exportMask(), IMAGE_ID);
+            const imageId = session.imageIds[session.index];
+            const selection = exportMask();
+            score = await calculateScore(selection, imageId);
             if (submittedRound !== roundNumber) return;
-            predictions = await getPredictions();
+            predictions = await getPredictions(imageId);
+            if (submittedRound !== roundNumber) return;
+            session.rounds.push({ imageId, score, selection, predictions });
+            updateSessionProgress();
         }
-        if (submittedRound !== roundNumber) return;
-
-        displayResults(score);
-        displayPredictions(predictions, document.getElementById("predictions"));
-        nextButton.textContent = uploadedRound ? "Return to quiz" : "Next";
-        nextButton.hidden = false;
+        showRoundResult(score, predictions);
     } catch (error) {
         if (submittedRound !== roundNumber) return;
         console.error("Submission failed:", error);
         similarityScore.textContent = "Could not calculate similarity score.";
     } finally {
-        submitButton.disabled = false;
-        nextButton.disabled = false;
+        if (submittedRound === roundNumber) {
+            const scored = !uploadedRound && Boolean(session.rounds[session.index]);
+            submitButton.disabled = scored;
+            clearButton.disabled = scored;
+            nextButton.disabled = false;
+        }
     }
+}
+
+function showRoundResult(score, predictions) {
+    displayResults(score);
+    displayPredictions(predictions, document.getElementById("predictions"));
+    if (!uploadedRound) {
+        nextButton.textContent = session.rounds.length === session.imageIds.length
+            ? "Finish session"
+            : "Next";
+        nextButton.hidden = false;
+    }
+}
+
+function startSession(event) {
+    event.preventDefault();
+    const length = Number(sessionLength.value);
+    if (session || uploadedRound || ![5, 10, 20].includes(length)) return;
+
+    const imageIds = Array.from({ length: IMAGE_COUNT }, (_, index) => index + 1);
+    for (let index = imageIds.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [imageIds[index], imageIds[other]] = [imageIds[other], imageIds[index]];
+    }
+
+    session = {
+        imageIds: imageIds.slice(0, length),
+        index: 0,
+        rounds: [],
+        pausedMask: null
+    };
+    loadImage();
+}
+
+function averageScore(rounds) {
+    const total = rounds.reduce((sum, round) => sum + round.score, 0);
+    return (total / rounds.length).toFixed(2);
+}
+
+function updateSessionProgress() {
+    const completed = session.rounds.length;
+    const total = session.imageIds.length;
+    sessionCompleted.textContent = `${completed} of ${total} completed`;
+    sessionMeter.max = total;
+    sessionMeter.value = completed;
+    sessionAverage.textContent = completed
+        ? `Running average · ${averageScore(session.rounds)}%`
+        : "Running average · —";
 }
 
 function getNextImage() {
     if (uploadedRound) {
         uploadedRound = null;
+    } else if (!session?.rounds[session.index]) {
+        return;
+    } else if (session.rounds.length === session.imageIds.length) {
+        const completedSession = {
+            finishedAt: Date.now(),
+            rounds: session.rounds.map(({ imageId, score, selection }) => ({
+                imageId, score, selection
+            }))
+        };
+        session = null;
+        loadImage();
+        logSession(completedSession);
+        return;
     } else {
-        IMAGE_ID = IMAGE_ID % IMAGE_COUNT + 1;
+        session.index++;
     }
 
     loadImage();
 }
 
+function showSessionReview() {
+    const completedRounds = selectedSession.rounds;
+    closeRoundReview();
+    sessionReview.hidden = false;
+    let bestIndex = 0;
+    let worstIndex = 0;
+    roundScores.replaceChildren();
+
+    completedRounds.forEach((round, index) => {
+        if (round.score > completedRounds[bestIndex].score) bestIndex = index;
+        if (round.score < completedRounds[worstIndex].score) worstIndex = index;
+
+        const row = document.createElement("li");
+        const button = document.createElement("button");
+        const imageLabel = document.createElement("span");
+        const scoreLabel = document.createElement("strong");
+        button.type = "button";
+        button.setAttribute("aria-controls", "roundReview");
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", `Review round ${index + 1}, image ${round.imageId}, ${round.score.toFixed(2)} percent`);
+        imageLabel.textContent = `Image ${round.imageId}`;
+        scoreLabel.textContent = `${round.score.toFixed(2)}%`;
+        button.append(imageLabel, scoreLabel);
+        button.addEventListener("click", () => openRoundReview(index, button));
+        row.appendChild(button);
+        roundScores.appendChild(row);
+    });
+
+    document.getElementById("reviewAverage").textContent = `${averageScore(completedRounds)}%`;
+    document.getElementById("reviewBest").textContent =
+        `Round ${bestIndex + 1} · ${completedRounds[bestIndex].score.toFixed(2)}%`;
+    document.getElementById("reviewWorst").textContent =
+        `Round ${worstIndex + 1} · ${completedRounds[worstIndex].score.toFixed(2)}%`;
+}
+
+async function openRoundReview(index, button) {
+    const round = selectedSession.rounds[index];
+    const requestId = ++reviewRequest;
+    const activeButton = roundScores.querySelector('[aria-pressed="true"]');
+    if (activeButton) activeButton.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+
+    roundReview.hidden = false;
+    reviewComparison.hidden = true;
+    reviewStatus.hidden = false;
+    reviewStatus.textContent = "Loading round images…";
+    roundReviewHeading.textContent =
+        `Round ${index + 1} · Image ${round.imageId} · ${round.score.toFixed(2)}%`;
+    roundReviewHeading.focus();
+    reviewOriginal.src = IMAGE_PATH + round.imageId + ".jpg";
+    reviewHeatmap.src = HEATMAP_PATH + round.imageId + "_overlay.png";
+    reviewMask.style.maskImage = `url("${round.selection}")`;
+
+    try {
+        await Promise.all([reviewOriginal.decode(), reviewHeatmap.decode()]);
+        if (requestId !== reviewRequest) return;
+        reviewComparison.hidden = false;
+        reviewStatus.hidden = true;
+    } catch {
+        if (requestId !== reviewRequest) return;
+        reviewStatus.textContent = "Could not load the round images. Select the round to try again.";
+    }
+}
+
+function closeRoundReview() {
+    reviewRequest++;
+    roundReview.hidden = true;
+    reviewOriginal.removeAttribute("src");
+    reviewHeatmap.removeAttribute("src");
+    reviewMask.style.maskImage = "";
+}
+
+function openSessionHistory() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open("saliency-game", 1);
+        request.onupgradeneeded = () => {
+            request.result.createObjectStore("sessions", { autoIncrement: true });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function loadSessionHistory() {
+    try {
+        const database = await historyDatabase;
+        const saved = await new Promise((resolve, reject) => {
+            const request = database.transaction("sessions").objectStore("sessions").getAll();
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+        sessionHistory.push(...saved.reverse());
+        updateHistoryPicker();
+        if (!selectedSession && sessionHistory.length) selectHistorySession(0);
+    } catch (error) {
+        console.error("Could not load session history:", error);
+        historyStorageError = true;
+        updateHistoryPicker();
+    }
+}
+
+async function logSession(completedSession) {
+    sessionHistory.unshift(completedSession);
+    updateHistoryPicker();
+    selectHistorySession(0);
+    showTab(resultsTab);
+    reviewHeading.focus();
+
+    await historyReady;
+    try {
+        const database = await historyDatabase;
+        await new Promise((resolve, reject) => {
+            const transaction = database.transaction("sessions", "readwrite");
+            transaction.oncomplete = resolve;
+            transaction.onabort = () => reject(transaction.error);
+            transaction.objectStore("sessions").add(completedSession);
+        });
+    } catch (error) {
+        console.error("Could not save session history:", error);
+        historyStorageError = true;
+        updateHistoryPicker();
+    }
+}
+
+function updateHistoryPicker() {
+    historyPicker.hidden = sessionHistory.length === 0;
+    historyStatus.hidden = sessionHistory.length > 0 && !historyStorageError;
+    historyStatus.textContent = sessionHistory.length
+        ? "Browser storage is unavailable. Some sessions may only be available on this page."
+        : "No sessions have been logged yet.";
+
+    historySelect.replaceChildren();
+    sessionHistory.forEach(({ finishedAt, rounds }, index) => {
+        const option = document.createElement("option");
+        const date = new Date(finishedAt).toLocaleString();
+        option.value = String(index);
+        option.textContent = `${date} · ${rounds.length} images · ${averageScore(rounds)}%`;
+        historySelect.appendChild(option);
+    });
+    if (selectedSession) historySelect.value = String(sessionHistory.indexOf(selectedSession));
+}
+
+function selectHistorySession(index) {
+    selectedSession = sessionHistory[index];
+    historySelect.value = String(index);
+    showSessionReview();
+}
+
 function showTab(tab) {
-    const guessing = tab === guessTab;
-    guessPanel.hidden = !guessing;
-    uploadPanel.hidden = guessing;
-    guessTab.setAttribute("aria-selected", String(guessing));
-    uploadTab.setAttribute("aria-selected", String(!guessing));
-    guessTab.tabIndex = guessing ? 0 : -1;
-    uploadTab.tabIndex = guessing ? -1 : 0;
+    for (const item of tabs) {
+        const active = item === tab;
+        const panel = document.getElementById(item.getAttribute("aria-controls"));
+        panel.hidden = !active;
+        item.setAttribute("aria-selected", String(active));
+        item.tabIndex = active ? 0 : -1;
+    }
     tab.focus();
 }
 
@@ -506,6 +772,12 @@ async function submitUpload(event) {
         const preview = new Image();
         preview.src = originalUrl;
         await preview.decode();
+
+        if (session && !uploadedRound && !canvas.hidden) {
+            session.pausedMask = maskContext.getImageData(
+                0, 0, maskCanvas.width, maskCanvas.height
+            );
+        }
 
         if (latestUpload) URL.revokeObjectURL(latestUpload.original);
         latestUpload = { ...result, original: originalUrl };
@@ -542,14 +814,16 @@ clearButton.addEventListener("click", clearSelection);
 submitButton.addEventListener("click", submitSelection);
 nextButton.addEventListener("click", getNextImage);
 uploadForm.addEventListener("submit", submitUpload);
-guessTab.addEventListener("click", () => showTab(guessTab));
-uploadTab.addEventListener("click", () => showTab(uploadTab));
+sessionForm.addEventListener("submit", startSession);
+historySelect.addEventListener("change", () => selectHistorySession(Number(historySelect.value)));
 
-for (const tab of [guessTab, uploadTab]) {
+for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener("click", () => showTab(tab));
     tab.addEventListener("keydown", (event) => {
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
-            showTab(tab === guessTab ? uploadTab : guessTab);
+            const direction = event.key === "ArrowRight" ? 1 : -1;
+            showTab(tabs[(index + direction + tabs.length) % tabs.length]);
         }
     });
 }
@@ -559,3 +833,5 @@ for (const tab of [guessTab, uploadTab]) {
 */
 
 loadImage();
+const historyDatabase = openSessionHistory();
+const historyReady = loadSessionHistory();
