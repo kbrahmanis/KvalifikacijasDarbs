@@ -1,5 +1,6 @@
 import os
-os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+if __name__ == "__main__":
+    os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
 import json
 from io import BytesIO
@@ -19,7 +20,6 @@ from torchvision import transforms
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 OUTPUT_DIR = Path("resnet_output")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 MODEL_INPUT_SIZE = 224
 OVERLAY_OPACITY = 0.65
@@ -38,10 +38,6 @@ LABELS_URL = (
 
 IMAGE_DIR = Path("images")
 
-IMAGE_URLS = sorted(
-    IMAGE_DIR.glob("image_*.jpg"),
-    key=lambda path: int(path.stem.split("_")[-1])
-)
 
 # Resize the ENTIRE image to the model's input dimensions.
 # No CenterCrop means no image regions are discarded.
@@ -85,8 +81,12 @@ def register_gradcam_hook(model):
 
 # --- 3. IMAGE PREP
 
+def prepare_image(image):
+    return image_transform(image)
+
+
 """
-Download images and prepare them for the model.
+Load local images and prepare them for the model.
 
 Returns:
     images: Original PIL images
@@ -106,7 +106,7 @@ def load_images(image_paths):
         images.append(image)
 
         # Apply ResNet50 preprocessing
-        tensors.append(image_transform(image))
+        tensors.append(prepare_image(image))
 
     # Combine processed images into a batch
     batch = torch.stack(tensors).to(DEVICE)
@@ -317,9 +317,31 @@ def save_results(images, heatmaps, probabilities, labels):
 
     print("All predictions saved successfully!")
 
+def analyze_image(image, model, labels):
+    original_image = image.convert("RGB")
+    batch = prepare_image(original_image).unsqueeze(0).to(DEVICE)
+    saved, hook = register_gradcam_hook(model)
+    try:
+        with torch.enable_grad():
+            probabilities, heatmaps = generate_gradcam(model, batch, saved)
+    finally:
+        hook.remove()
+
+    heatmap = resize_heatmap(heatmaps[0], original_image)
+    overlay = create_overlay(original_image, heatmap)
+    predictions = get_predictions(probabilities[0], labels)
+    return overlay, predictions, heatmaps[0]
+
+
 # --- 6. MAIN
 
 def main():
+
+    image_paths = sorted(
+        IMAGE_DIR.glob("image_*.jpg"),
+        key=lambda path: int(path.stem.split("_")[-1])
+    )
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     print(f"Using {DEVICE} for inference")
 
@@ -334,7 +356,7 @@ def main():
     try:
         # Download images and prepare the input batch.
         print("Preparing images...")
-        images, batch = load_images(IMAGE_URLS)
+        images, batch = load_images(image_paths)
 
         # Run inference and generate Grad-CAM heatmaps.
         print("Generating Grad-CAM heatmaps...")

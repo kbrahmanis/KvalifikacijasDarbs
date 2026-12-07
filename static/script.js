@@ -29,6 +29,19 @@ const aiPredictions = document.getElementById("results");
 const clearButton = document.getElementById("clearButton");
 const submitButton = document.getElementById("submitButton");
 const nextButton = document.getElementById("nextButton");
+const roundLabel = document.getElementById("roundLabel");
+const guessTab = document.getElementById("guessTab");
+const uploadTab = document.getElementById("uploadTab");
+const guessPanel = document.getElementById("guessPanel");
+const uploadPanel = document.getElementById("uploadPanel");
+const uploadForm = document.getElementById("uploadForm");
+const analyzeButton = document.getElementById("analyzeButton");
+const uploadStatus = document.getElementById("uploadStatus");
+const uploadResults = document.getElementById("uploadResults");
+
+let latestUpload = null;
+let uploadedRound = null;
+let roundNumber = 0;
 
 // Invisible canvas for storing user selections
 const maskCanvas = document.createElement("canvas");
@@ -57,9 +70,24 @@ aiPredictions.hidden = true;
 */
 
 function loadImage() {
+    roundNumber++;
+    isDrawing = false;
+    lastPosition = null;
+    strokePoints = [];
+    hideResults();
+    nextButton.hidden = true;
+    clearButton.disabled = true;
+    canvas.hidden = true;
+    roundLabel.textContent = uploadedRound
+        ? "Your uploaded image"
+        : `Image ${IMAGE_ID} of ${IMAGE_COUNT}`;
+
     image.onload = () => {
-        const width = image.naturalWidth;
-        const height = image.naturalHeight;
+        const scale = uploadedRound
+            ? Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight))
+            : 1;
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
 
         // Match all canvas dimensions to the original image
         canvas.width = width;
@@ -71,14 +99,18 @@ function loadImage() {
         overlayCanvas.width = width;
         overlayCanvas.height = height;
 
+        canvas.hidden = false;
+        clearButton.disabled = false;
         renderCanvas();
     };
 
     image.onerror = () => {
-        console.error("Failed to load image:", IMAGE_PATH);
+        similarityScore.textContent = "Could not load the image for this round.";
     };
 
-    image.src = IMAGE_PATH + IMAGE_ID + ".jpg";
+    image.src = uploadedRound
+        ? uploadedRound.original
+        : IMAGE_PATH + IMAGE_ID + ".jpg";
 }
 
 
@@ -89,8 +121,9 @@ function loadImage() {
 // Redraw original image with the user's selection
 function renderCanvas() {
     // Restore original image
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0);
+    context.fillStyle = "white";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
     // Clear previous overlay
     overlayContext.clearRect(
@@ -243,6 +276,7 @@ function stopDrawing() {
 
 // Clear the user's selection and previous results
 function clearSelection() {
+    if (canvas.hidden) return;
     maskContext.clearRect(
         0, 0,
         maskCanvas.width,
@@ -251,8 +285,12 @@ function clearSelection() {
 
     renderCanvas();
 
-    // Hide previous results
+    hideResults();
+}
+
+function hideResults() {
     heatmapImage.hidden = true;
+    heatmapImage.removeAttribute("src");
     similarityScore.textContent = "";
     aiPredictions.hidden = true;
 }
@@ -325,9 +363,7 @@ async function getPredictions() {
 }
 
 // Display the five predictions
-function displayPredictions(predictions) {
-    const container = document.getElementById("predictions");
-
+function displayPredictions(predictions, container) {
     // Remove previous results
     container.replaceChildren();
 
@@ -340,7 +376,6 @@ function displayPredictions(predictions) {
         container.appendChild(item);
     }
 
-    aiPredictions.hidden = false;
 }
 
 // Display the similarity score and Grad-CAM overlay
@@ -348,58 +383,147 @@ function displayResults(score) {
     similarityScore.textContent =
         `Similarity score: ${score}%`;
 
-    heatmapImage.src = HEATMAP_PATH + IMAGE_ID + "_overlay.png";
+    heatmapImage.src = uploadedRound
+        ? uploadedRound.overlay
+        : HEATMAP_PATH + IMAGE_ID + "_overlay.png";
     heatmapImage.hidden = false;
+    aiPredictions.hidden = false;
 }
 
-// Handle submission
+function scoreUploadedSelection(saliencyMask) {
+    const height = saliencyMask.length;
+    const width = saliencyMask[0].length;
+    const scoringCanvas = document.createElement("canvas");
+    scoringCanvas.width = width;
+    scoringCanvas.height = height;
+    const scoringContext = scoringCanvas.getContext("2d");
+    scoringContext.imageSmoothingEnabled = false;
+    scoringContext.drawImage(maskCanvas, 0, 0, width, height);
+    const pixels = scoringContext.getImageData(0, 0, width, height).data;
+
+    let selectedCount = 0;
+    let salientCount = 0;
+    let overlapCount = 0;
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const selected = pixels[(y * width + x) * 4 + 3] > 127;
+            const salient = saliencyMask[y][x] === 1;
+            if (selected) selectedCount++;
+            if (salient) salientCount++;
+            if (selected && salient) overlapCount++;
+        }
+    }
+
+    const total = selectedCount + salientCount;
+    return total === 0 ? 0 : Math.round(20000 * overlapCount / total) / 100;
+}
+
 async function submitSelection() {
-    if (!image.complete || !image.naturalWidth) return;
+    if (canvas.hidden || submitButton.disabled) return;
 
+    const submittedRound = roundNumber;
     submitButton.disabled = true;
-
-    // Hide previous results while processing
-    heatmapImage.hidden = true;
-    similarityScore.textContent = "";
-    aiPredictions.hidden = true;
+    nextButton.disabled = true;
+    hideResults();
 
     try {
-        const maskData = exportMask();
-
-        const score = await calculateScore(maskData, IMAGE_ID);
-        const predictions = await getPredictions();
+        let score;
+        let predictions;
+        if (uploadedRound) {
+            score = scoreUploadedSelection(uploadedRound.saliencyMask);
+            predictions = uploadedRound.predictions;
+            showUploadResults(uploadedRound);
+        } else {
+            score = await calculateScore(exportMask(), IMAGE_ID);
+            if (submittedRound !== roundNumber) return;
+            predictions = await getPredictions();
+        }
+        if (submittedRound !== roundNumber) return;
 
         displayResults(score);
-
-        displayPredictions(predictions);
-
+        displayPredictions(predictions, document.getElementById("predictions"));
+        nextButton.textContent = uploadedRound ? "Return to quiz" : "Next";
         nextButton.hidden = false;
-
     } catch (error) {
+        if (submittedRound !== roundNumber) return;
         console.error("Submission failed:", error);
-
-        similarityScore.textContent =
-            "Could not calculate similarity score.";
-
+        similarityScore.textContent = "Could not calculate similarity score.";
     } finally {
         submitButton.disabled = false;
+        nextButton.disabled = false;
     }
 }
 
 function getNextImage() {
-    if (IMAGE_ID < 50) {
-        IMAGE_ID++;
+    if (uploadedRound) {
+        uploadedRound = null;
     } else {
-        // To be implemented: A popup window for starting again
-        IMAGE_ID = 1;
+        IMAGE_ID = IMAGE_ID % IMAGE_COUNT + 1;
     }
 
-    clearSelection();
     loadImage();
-    nextButton.hidden = true;
-    aiPredictions.hidden = true;
 }
 
+function showTab(tab) {
+    const guessing = tab === guessTab;
+    guessPanel.hidden = !guessing;
+    uploadPanel.hidden = guessing;
+    guessTab.setAttribute("aria-selected", String(guessing));
+    uploadTab.setAttribute("aria-selected", String(!guessing));
+    guessTab.tabIndex = guessing ? 0 : -1;
+    uploadTab.tabIndex = guessing ? -1 : 0;
+    tab.focus();
+}
+
+function showUploadResults(upload) {
+    document.getElementById("uploadOriginal").src = upload.original;
+    document.getElementById("uploadOverlay").src = upload.overlay;
+    displayPredictions(upload.predictions, document.getElementById("uploadPredictions"));
+    uploadResults.hidden = false;
+    uploadStatus.textContent = "Analysis complete.";
+}
+
+async function submitUpload(event) {
+    event.preventDefault();
+    if (analyzeButton.disabled) return;
+
+    const formData = new FormData(uploadForm);
+    analyzeButton.disabled = true;
+    uploadStatus.textContent = "Analyzing image…";
+
+    let originalUrl;
+    try {
+        const response = await fetch("/api/analyze-image", {
+            method: "POST",
+            body: formData
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result) {
+            throw new Error(result?.error || "Could not analyze the image.");
+        }
+
+        originalUrl = URL.createObjectURL(formData.get("image"));
+        const preview = new Image();
+        preview.src = originalUrl;
+        await preview.decode();
+
+        if (latestUpload) URL.revokeObjectURL(latestUpload.original);
+        latestUpload = { ...result, original: originalUrl };
+        uploadedRound = latestUpload;
+        uploadResults.hidden = true;
+        document.getElementById("uploadOriginal").removeAttribute("src");
+        document.getElementById("uploadOverlay").removeAttribute("src");
+        document.getElementById("uploadPredictions").replaceChildren();
+        uploadStatus.textContent = "Image ready. Submit your guess to see the results.";
+        loadImage();
+        showTab(guessTab);
+    } catch (error) {
+        if (originalUrl) URL.revokeObjectURL(originalUrl);
+        uploadStatus.textContent = error.message || "Could not analyze the image.";
+    } finally {
+        analyzeButton.disabled = false;
+    }
+}
 
 /* 
    9. EVENT LISTENERS
@@ -417,6 +541,18 @@ canvas.addEventListener("lostpointercapture", stopDrawing);
 clearButton.addEventListener("click", clearSelection);
 submitButton.addEventListener("click", submitSelection);
 nextButton.addEventListener("click", getNextImage);
+uploadForm.addEventListener("submit", submitUpload);
+guessTab.addEventListener("click", () => showTab(guessTab));
+uploadTab.addEventListener("click", () => showTab(uploadTab));
+
+for (const tab of [guessTab, uploadTab]) {
+    tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            showTab(tab === guessTab ? uploadTab : guessTab);
+        }
+    });
+}
 
 /* 
    10. INITIALIZATION
