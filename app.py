@@ -107,6 +107,7 @@
 
 from flask import (
     Flask,
+    Request,
     request,
     jsonify,
     send_from_directory,
@@ -116,14 +117,104 @@ from flask import (
 from script.calculateScore import calculate_similarity
 from supabase_client import supabase
 
-from PIL import Image
+from PIL import Image, ImageOps
 from io import BytesIO
+from werkzeug.exceptions import RequestEntityTooLarge
 
 import base64
 import binascii
 import re
+from threading import Lock
+
+UPLOAD_MAX_BYTES = 10 * 1024 * 1024
+UPLOAD_MAX_PIXELS = 12_000_000
+UPLOAD_PATH = "/api/analyze-image"
+
+
+class UploadRequest(Request):
+    @property
+    def max_content_length(self):
+        if self.path == UPLOAD_PATH and self.method == "POST":
+            return UPLOAD_MAX_BYTES
+
+        return super().max_content_length
+
+    def _get_file_stream(
+        self, total_content_length, content_type, filename=None, content_length=None
+    ):
+        if self.path == UPLOAD_PATH and self.method == "POST":
+            return BytesIO()
+
+        return super()._get_file_stream(
+            total_content_length, content_type, filename, content_length
+        )
+
 
 app = Flask(__name__)
+app.request_class = UploadRequest
+
+gradcam_lock = Lock()
+gradcam_resources = None
+
+
+def analyze_uploaded_image(image):
+    global gradcam_resources
+
+    from script.resNet50script import analyze_image, load_labels, load_model
+
+    with gradcam_lock:
+        if gradcam_resources is None:
+            gradcam_resources = (load_model(), load_labels())
+
+        model, labels = gradcam_resources
+        return analyze_image(image, model, labels)
+
+
+@app.route(UPLOAD_PATH, methods=["POST"])
+def analyze_image_upload():
+    try:
+        upload = request.files.get("image")
+        if upload is None:
+            return jsonify({"error": "Choose an image to upload."}), 400
+
+        with Image.open(upload.stream) as source:
+            if source.format not in ("JPEG", "PNG"):
+                return jsonify({"error": "Upload a JPEG or PNG image."}), 415
+
+            if source.width * source.height > UPLOAD_MAX_PIXELS:
+                return jsonify({"error": "Image exceeds 12 megapixels."}), 413
+
+            image = ImageOps.exif_transpose(source)
+            if "A" in image.getbands() or "transparency" in image.info:
+                transparent = image.convert("RGBA")
+                image = Image.new("RGB", image.size, "white")
+                image.paste(transparent, mask=transparent.getchannel("A"))
+            else:
+                image = image.convert("RGB")
+
+    except RequestEntityTooLarge:
+        return jsonify({"error": "Upload exceeds the request size limit."}), 413
+    except Image.DecompressionBombError:
+        return jsonify({"error": "Image exceeds 12 megapixels."}), 413
+    except (OSError, ValueError, SyntaxError):
+        return jsonify({"error": "Could not read the uploaded image."}), 400
+
+    try:
+        overlay, predictions, heatmap = analyze_uploaded_image(image)
+        with BytesIO() as output:
+            overlay.save(output, format="PNG")
+            encoded_overlay = base64.b64encode(output.getvalue()).decode("ascii")
+
+        return jsonify({
+            "overlay": f"data:image/png;base64,{encoded_overlay}",
+            "width": overlay.width,
+            "height": overlay.height,
+            "predictions": predictions,
+            "saliencyMask": (heatmap >= 0.4).astype(int).tolist()
+        })
+    except Exception:
+        app.logger.exception("Uploaded image analysis failed")
+        return jsonify({"error": "Could not analyze the image."}), 500
 
 
 # ==============================
@@ -197,7 +288,7 @@ def compare():
 
 @app.route("/")
 def index():
-    return send_from_directory(".", "index.html")
+    return send_from_directory(".", "index.HTML")
 
 
 # ==============================

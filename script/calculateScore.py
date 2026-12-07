@@ -5,11 +5,13 @@ from supabase_client import supabase
 
 
 def load_heatmap(image_id):
+    image_name = f"image_{image_id}.jpg"
+
     # Retrieve heatmap path from database
     response = (
         supabase.table("images")
         .select("heatmap_path")
-        .eq("id", image_id)
+        .eq("name", image_name)
         .single()
         .execute()
     )

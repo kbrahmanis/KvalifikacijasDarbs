@@ -16,8 +16,16 @@
     </header>
 
     <main>
-        <section>
+        <div class="tabs" role="tablist" aria-label="Game mode">
+            <button type="button" id="guessTab" role="tab" aria-selected="true"
+                aria-controls="guessPanel">Guess</button>
+            <button type="button" id="uploadTab" role="tab" aria-selected="false"
+                aria-controls="uploadPanel" tabindex="-1">Upload image</button>
+        </div>
+
+        <section id="guessPanel" role="tabpanel" aria-labelledby="guessTab">
             <h2>Guess what the AI sees!</h2>
+            <p id="roundLabel"></p>
 
             <p> 
                 Paint over the areas you believe are most important to the AI's prediction.
@@ -25,24 +33,51 @@
             
             <div class="images">
                 <canvas id="imageCanvas"></canvas>
+                <div class="guess-actions">
+                    <div class="controls">
+                        <button id="clearButton">Clear</button>
+                        <button id="submitButton">Submit</button>
+                        <button id="nextButton" hidden>Next</button>
+                    </div>
+                    <p id="similarityScore" role="status"></p>
+                </div>
+
+                <img id="imageHeatmap" alt="Grad-CAM overlay" hidden>
 
                 <section id="results" hidden> 
                     <h2>AI Results</h2>
 
-                    <p id="similarityScore"></p>
-
                     <h3> Top 5 predictions</h3>
                     <div id="predictions"></div>
                 </section>
-
-                <img id="imageHeatmap" hidden>
             </div>
+        </section>
 
-            <div class="controlls">
-                <button id="clearButton">Clear</button>
-                <button id="submitButton">Submit</button>
-                <button id="nextButton" hidden>Next</button>
-            </div>
+        <section id="uploadPanel" role="tabpanel" aria-labelledby="uploadTab" hidden>
+            <h2>Try your own image</h2>
+            <form id="uploadForm">
+                <label for="uploadFile">Choose a JPEG or PNG</label>
+                <input id="uploadFile" name="image" type="file"
+                    accept="image/jpeg,image/png" required>
+                <button id="analyzeButton" type="submit">Analyze image</button>
+            </form>
+            <p id="uploadStatus" role="status"></p>
+
+            <section id="uploadResults" hidden>
+                <h3>Analysis results</h3>
+                <div class="upload-comparison">
+                    <figure>
+                        <img id="uploadOriginal" alt="Original uploaded image">
+                        <figcaption>Original image</figcaption>
+                    </figure>
+                    <figure>
+                        <img id="uploadOverlay" alt="Grad-CAM overlay of the uploaded image">
+                        <figcaption>Grad-CAM overlay</figcaption>
+                    </figure>
+                </div>
+                <h4>Top 5 predictions</h4>
+                <div id="uploadPredictions"></div>
+            </section>
         </section>
     </main>
 

@@ -16,9 +16,14 @@ main {
 }
 
 .images {
-    display: flex;
-    justify-content: center;
-    gap: 40px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+}
+
+.images:has(#imageHeatmap[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 #imageCanvas {
@@ -48,16 +53,26 @@ main {
     border-radius: 8px;
 }
 
+#imageCanvas[hidden],
 #imageHeatmap[hidden] {
     display: none;
 }
 
-#results[hidden] {
-    display: none;
+.guess-actions,
+#results {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 651px) {
+    #imageHeatmap {
+        grid-column: 2;
+        grid-row: 1;
+    }
 }
 
 .controls {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
 }
@@ -69,4 +84,54 @@ button {
 
 #nextButton[hidden] {
     display: none;
+}
+
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.tabs [aria-selected="true"] {
+    background: #25486d;
+    color: white;
+}
+
+#uploadForm {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+}
+
+#uploadFile {
+    max-width: 100%;
+}
+
+.upload-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+}
+
+.upload-comparison figure {
+    margin: 0;
+}
+
+.upload-comparison img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: white;
+}
+
+.upload-comparison figcaption {
+    margin-top: 8px;
+}
+
+@media (max-width: 650px) {
+    .images,
+    .upload-comparison {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
