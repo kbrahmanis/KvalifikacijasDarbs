@@ -92,23 +92,6 @@ Returns:
     images: Original PIL images
     batch:  Preprocessed PyTorch tensor
 """
-# def load_images(urls):
-
-#     images = []
-#     tensors = []
-
-#     for url in urls:
-#         response = requests.get(url, timeout=30)
-#         response.raise_for_status()
-
-#         image = Image.open(BytesIO(response.content)).convert("RGB")
-
-#         images.append(image)
-#         tensors.append(image_transform(image))
-
-#     batch = torch.stack(tensors).to(DEVICE)
-
-#     return images, batch
 
 def load_images(image_paths):
     images = []

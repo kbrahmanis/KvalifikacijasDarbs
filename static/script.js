@@ -3,9 +3,10 @@
    1. CONFIGURATION
 */
 
-let IMAGE_PATH = "./images/image_";
-let HEATMAP_PATH = "./resnet_output/image_";
-let IMAGE_ID = 1
+let IMAGE_PATH = "/images/image_";
+let HEATMAP_PATH = "/resnet_output/image_";
+let IMAGE_ID = 1;
+const IMAGE_COUNT = 50;
 
 const API_URL = "/api/compare";
 
@@ -390,7 +391,7 @@ function getNextImage() {
         IMAGE_ID++;
     } else {
         // To be implemented: A popup window for starting again
-        IMAGE_ID = 0;
+        IMAGE_ID = 1;
     }
 
     clearSelection();

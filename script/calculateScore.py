@@ -1,11 +1,38 @@
+import io
 import numpy as np
 from PIL import Image
+from supabase_client import supabase
+
+
+def load_heatmap(image_id):
+    # Retrieve heatmap path from database
+    response = (
+        supabase.table("images")
+        .select("heatmap_path")
+        .eq("id", image_id)
+        .single()
+        .execute()
+    )
+
+    heatmap_path = response.data["heatmap_path"]
+
+    # Download heatmap from Storage
+    heatmap_bytes = (
+        supabase.storage
+        .from_("heatmaps")
+        .download(heatmap_path)
+    )
+
+    # Load heatmap into NumPy
+    return np.load(
+        io.BytesIO(heatmap_bytes),
+        allow_pickle=False
+    ).astype(np.float32)
+
 
 def calculate_similarity(user_image, user_image_id, threshold=0.4):
     # Load numerical Grad-CAM heatmap
-    heatmap = np.load(
-        f"resnet_output/image_{user_image_id}_heatmap.npy" 
-    ).astype(np.float32)
+    heatmap = load_heatmap(user_image_id)
 
     # Normalize heatmap to [0,1]
     heatmap = np.clip(heatmap, 0, None)
@@ -14,7 +41,7 @@ def calculate_similarity(user_image, user_image_id, threshold=0.4):
 
     if max_value > 0:
         heatmap = heatmap / max_value
-    
+
     # Resize user's selection to match heatmap dimensions
     user_image = user_image.convert("L")
     user_image = user_image.resize(
@@ -25,7 +52,7 @@ def calculate_similarity(user_image, user_image_id, threshold=0.4):
     # Convert selection to binary mask
     user_mask = np.array(user_image) > 127
 
-    # Convert grad-Cam into binart mask
+    # Convert Grad-CAM into binary mask
     ai_mask = heatmap >= threshold
 
     # Calculate Dice
@@ -41,10 +68,9 @@ def calculate_similarity(user_image, user_image_id, threshold=0.4):
         if denominator > 0 else 0
     )
 
-    # 7. Debug information
+    # Debug information
     print(f"User selected: {user_area / user_mask.size * 100:.2f}%")
     print(f"AI selected: {ai_area / ai_mask.size * 100:.2f}%")
     print(f"Dice score: {score * 100:.2f}%")
 
-    # Return a percentage
     return float(score * 100)
