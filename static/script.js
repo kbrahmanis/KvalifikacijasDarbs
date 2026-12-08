@@ -34,12 +34,21 @@ const uploadTab = document.getElementById("uploadTab");
 const resultsTab = document.getElementById("resultsTab");
 const tabs = [guessTab, uploadTab, resultsTab];
 const uploadForm = document.getElementById("uploadForm");
+const uploadModel = document.getElementById("uploadModel");
 const analyzeButton = document.getElementById("analyzeButton");
 const uploadStatus = document.getElementById("uploadStatus");
 const uploadResults = document.getElementById("uploadResults");
 const guessBoard = document.getElementById("guessBoard");
 const sessionForm = document.getElementById("sessionForm");
 const sessionLength = document.getElementById("sessionLength");
+const sessionMode = document.getElementById("sessionMode");
+const startSessionButton = document.getElementById("startSessionButton");
+const sessionStartStatus = document.getElementById("sessionStartStatus");
+const guessInstructions = document.getElementById("guessInstructions");
+const defaultGuessInstruction = guessInstructions.textContent.trim();
+const targetPicker = document.getElementById("targetPicker");
+const targetClass = document.getElementById("targetClass");
+const targetPrompt = document.getElementById("targetPrompt");
 const sessionProgress = document.getElementById("sessionProgress");
 const sessionCompleted = document.getElementById("sessionCompleted");
 const sessionMeter = document.getElementById("sessionMeter");
@@ -51,6 +60,7 @@ const roundReview = document.getElementById("roundReview");
 const roundReviewHeading = document.getElementById("roundReviewHeading");
 const reviewOriginal = document.getElementById("reviewOriginal");
 const reviewHeatmap = document.getElementById("reviewHeatmap");
+const reviewHeatmapCaption = document.getElementById("reviewHeatmapCaption");
 const reviewMask = document.getElementById("reviewMask");
 const reviewStatus = document.getElementById("reviewStatus");
 const reviewComparison = document.getElementById("reviewComparison");
@@ -107,6 +117,13 @@ function loadImage() {
     guessBoard.hidden = !uploadedRound && !session;
     sessionForm.hidden = !guessBoard.hidden;
     sessionProgress.hidden = !session || Boolean(uploadedRound);
+    const cocoRound = !uploadedRound && session?.mode === "coco";
+    targetPicker.hidden = !cocoRound;
+    targetClass.disabled = true;
+    guessInstructions.hidden = guessBoard.hidden || cocoRound;
+    guessInstructions.textContent = uploadedRound?.target
+        ? `Mark the area you think contributed most to the prediction “${uploadedRound.target.category}”.`
+        : defaultGuessInstruction;
     if (guessBoard.hidden) {
         roundLabel.textContent = "";
         image.onload = null;
@@ -115,12 +132,14 @@ function loadImage() {
     }
 
     if (uploadedRound) {
-        roundLabel.textContent = "Practice round · Your uploaded image";
+        const model = uploadedRound.model === "coco" ? "COCO" : "ImageNet";
+        roundLabel.textContent = `Practice round · ${model} · Your uploaded image`;
         nextButton.textContent = session ? "Resume session" : "Back to sessions";
         nextButton.hidden = false;
     } else {
         roundLabel.textContent = `Round ${session.index + 1} of ${session.imageIds.length}`;
         updateSessionProgress();
+        if (cocoRound) showCocoTargets();
     }
 
     image.onload = () => {
@@ -150,9 +169,10 @@ function loadImage() {
         const alreadyScored = Boolean(result);
         clearButton.disabled = alreadyScored;
         submitButton.disabled = alreadyScored;
+        targetClass.disabled = !cocoRound || alreadyScored;
         renderCanvas();
         if (result) {
-            showRoundResult(result.score, result.predictions);
+            showRoundResult(result.score, result.predictions, result.target);
         }
     };
 
@@ -169,6 +189,34 @@ function loadImage() {
 /* 
    4. CANVAS RENDERING
 */
+
+function showCocoTargets() {
+    const predictions = session.cocoPredictions[session.imageIds[session.index]];
+    session.targetClassId ??= predictions[0].class_id;
+    targetClass.replaceChildren();
+    predictions.forEach((prediction, index) => {
+        const option = document.createElement("option");
+        option.value = String(prediction.class_id);
+        option.textContent = index === 0 ? `${prediction.category} (top prediction)` : prediction.category;
+        targetClass.appendChild(option);
+    });
+    targetClass.value = String(session.targetClassId);
+    updateTargetPrompt();
+}
+
+function updateTargetPrompt() {
+    const prediction = session.cocoPredictions[session.imageIds[session.index]]
+        .find(item => item.class_id === session.targetClassId);
+    targetPrompt.textContent = `Mark the area you think contributed most to the prediction “${prediction.category}”.`;
+}
+
+function changeCocoTarget() {
+    if (targetClass.disabled) return;
+    stopDrawing();
+    session.targetClassId = Number(targetClass.value);
+    clearSelection();
+    updateTargetPrompt();
+}
 
 // Redraw original image with the user's selection
 function renderCanvas() {
@@ -377,7 +425,7 @@ function exportMask() {
 */
 
 // Send user selection to Python and retrieve similarity score
-async function calculateScore(maskData, image_id) {
+async function calculateScore(maskData, imageId, target) {
     const response = await fetch(API_URL, {
         method: "POST",
         headers: {
@@ -385,7 +433,9 @@ async function calculateScore(maskData, image_id) {
         },
         body: JSON.stringify({
             mask: maskData,
-            id: image_id
+            id: imageId,
+            class_id: target?.class_id,
+            map_version: target?.map_version
         })
     });
 
@@ -430,14 +480,29 @@ function displayPredictions(predictions, container) {
 
 }
 
-// Display the similarity score and Grad-CAM overlay
-function displayResults(score) {
+function roundOverlayUrl(imageId, target) {
+    if (!target) return HEATMAP_PATH + imageId + "_overlay.png";
+    const version = target.map_version ? `${target.map_version}/` : "";
+    return `/coco_output/${version}${imageId}/${target.class_id}.png`;
+}
+
+function overlayLabel(target) {
+    const methods = {
+        "hirescam-smoothed": "Smoothed HiResCAM",
+        hirescam: "HiResCAM"
+    };
+    const method = methods[target?.map_version] ?? "Grad-CAM";
+    return target ? `${method} overlay for ${target.category}` : `${method} overlay`;
+}
+
+function displayResults(score, target) {
     similarityScore.textContent =
-        `Similarity score: ${score}%`;
+        target ? `Similarity for “${target.category}”: ${score}%` : `Similarity score: ${score}%`;
 
     heatmapImage.src = uploadedRound
         ? uploadedRound.overlay
-        : HEATMAP_PATH + session.imageIds[session.index] + "_overlay.png";
+        : roundOverlayUrl(session.imageIds[session.index], target);
+    heatmapImage.alt = overlayLabel(target);
     heatmapImage.hidden = false;
     aiPredictions.hidden = false;
 }
@@ -477,27 +542,34 @@ async function submitSelection() {
     const submittedRound = roundNumber;
     submitButton.disabled = true;
     clearButton.disabled = true;
+    targetClass.disabled = true;
     nextButton.disabled = true;
     hideResults();
 
     try {
         let score;
         let predictions;
+        let target;
         if (uploadedRound) {
             score = scoreUploadedSelection(uploadedRound.saliencyMask);
             predictions = uploadedRound.predictions;
+            target = uploadedRound.target;
             showUploadResults(uploadedRound);
         } else {
             const imageId = session.imageIds[session.index];
             const selection = exportMask();
-            score = await calculateScore(selection, imageId);
+            if (session.mode === "coco") {
+                predictions = session.cocoPredictions[imageId];
+                target = predictions.find(item => item.class_id === session.targetClassId);
+            }
+            score = await calculateScore(selection, imageId, target);
             if (submittedRound !== roundNumber) return;
-            predictions = await getPredictions(imageId);
+            predictions ??= await getPredictions(imageId);
             if (submittedRound !== roundNumber) return;
-            session.rounds.push({ imageId, score, selection, predictions });
+            session.rounds.push({ imageId, score, selection, predictions, target });
             updateSessionProgress();
         }
-        showRoundResult(score, predictions);
+        showRoundResult(score, predictions, target);
     } catch (error) {
         if (submittedRound !== roundNumber) return;
         console.error("Submission failed:", error);
@@ -507,13 +579,14 @@ async function submitSelection() {
             const scored = !uploadedRound && Boolean(session.rounds[session.index]);
             submitButton.disabled = scored;
             clearButton.disabled = scored;
+            targetClass.disabled = targetPicker.hidden || scored;
             nextButton.disabled = false;
         }
     }
 }
 
-function showRoundResult(score, predictions) {
-    displayResults(score);
+function showRoundResult(score, predictions, target) {
+    displayResults(score, target);
     displayPredictions(predictions, document.getElementById("predictions"));
     if (!uploadedRound) {
         nextButton.textContent = session.rounds.length === session.imageIds.length
@@ -523,18 +596,47 @@ function showRoundResult(score, predictions) {
     }
 }
 
-function startSession(event) {
+async function startSession(event) {
     event.preventDefault();
     const length = Number(sessionLength.value);
-    if (session || uploadedRound || ![5, 10, 20].includes(length)) return;
+    const mode = sessionMode.value;
+    if (session || uploadedRound || startSessionButton.disabled || ![5, 10, 20].includes(length)) return;
 
-    const imageIds = Array.from({ length: IMAGE_COUNT }, (_, index) => index + 1);
+    let cocoPredictions;
+    let imageIds;
+    sessionStartStatus.textContent = "";
+    if (mode === "coco") {
+        startSessionButton.disabled = true;
+        sessionMode.disabled = true;
+        sessionLength.disabled = true;
+        try {
+            const response = await fetch("/api/coco/predictions");
+            cocoPredictions = await response.json();
+            if (!response.ok) throw new Error(cocoPredictions.error);
+            imageIds = Object.keys(cocoPredictions).map(Number);
+            if (length > imageIds.length) throw new Error("Too few COCO images for this session.");
+        } catch (error) {
+            sessionStartStatus.textContent = error.message || "Could not load COCO rounds.";
+            return;
+        } finally {
+            startSessionButton.disabled = false;
+            sessionMode.disabled = false;
+            sessionLength.disabled = false;
+        }
+        if (uploadedRound) return;
+    } else {
+        imageIds = Array.from({ length: IMAGE_COUNT }, (_, index) => index + 1);
+    }
+
     for (let index = imageIds.length - 1; index > 0; index--) {
         const other = Math.floor(Math.random() * (index + 1));
         [imageIds[index], imageIds[other]] = [imageIds[other], imageIds[index]];
     }
 
     session = {
+        mode,
+        cocoPredictions,
+        targetClassId: null,
         imageIds: imageIds.slice(0, length),
         index: 0,
         rounds: [],
@@ -567,8 +669,9 @@ function getNextImage() {
     } else if (session.rounds.length === session.imageIds.length) {
         const completedSession = {
             finishedAt: Date.now(),
-            rounds: session.rounds.map(({ imageId, score, selection }) => ({
-                imageId, score, selection
+            mode: session.mode,
+            rounds: session.rounds.map(({ imageId, score, selection, target }) => ({
+                imageId, score, selection, target
             }))
         };
         session = null;
@@ -577,6 +680,7 @@ function getNextImage() {
         return;
     } else {
         session.index++;
+        session.targetClassId = null;
     }
 
     loadImage();
@@ -602,7 +706,9 @@ function showSessionReview() {
         button.setAttribute("aria-controls", "roundReview");
         button.setAttribute("aria-pressed", "false");
         button.setAttribute("aria-label", `Review round ${index + 1}, image ${round.imageId}, ${round.score.toFixed(2)} percent`);
-        imageLabel.textContent = `Image ${round.imageId}`;
+        imageLabel.textContent = round.target
+            ? `Image ${round.imageId} · ${round.target.category}`
+            : `Image ${round.imageId}`;
         scoreLabel.textContent = `${round.score.toFixed(2)}%`;
         button.append(imageLabel, scoreLabel);
         button.addEventListener("click", () => openRoundReview(index, button));
@@ -629,10 +735,12 @@ async function openRoundReview(index, button) {
     reviewStatus.hidden = false;
     reviewStatus.textContent = "Loading round images…";
     roundReviewHeading.textContent =
-        `Round ${index + 1} · Image ${round.imageId} · ${round.score.toFixed(2)}%`;
+        `Round ${index + 1} · Image ${round.imageId}${round.target ? ` · ${round.target.category}` : ""} · ${round.score.toFixed(2)}%`;
     roundReviewHeading.focus();
     reviewOriginal.src = IMAGE_PATH + round.imageId + ".jpg";
-    reviewHeatmap.src = HEATMAP_PATH + round.imageId + "_overlay.png";
+    reviewHeatmap.src = roundOverlayUrl(round.imageId, round.target);
+    reviewHeatmap.alt = overlayLabel(round.target);
+    reviewHeatmapCaption.textContent = reviewHeatmap.alt;
     reviewMask.style.maskImage = `url("${round.selection}")`;
 
     try {
@@ -714,11 +822,12 @@ function updateHistoryPicker() {
         : "No sessions have been logged yet.";
 
     historySelect.replaceChildren();
-    sessionHistory.forEach(({ finishedAt, rounds }, index) => {
+    sessionHistory.forEach(({ finishedAt, mode, rounds }, index) => {
         const option = document.createElement("option");
         const date = new Date(finishedAt).toLocaleString();
         option.value = String(index);
-        option.textContent = `${date} · ${rounds.length} images · ${averageScore(rounds)}%`;
+        const model = mode === "coco" ? "COCO" : "ImageNet";
+        option.textContent = `${date} · ${model} · ${rounds.length} images · ${averageScore(rounds)}%`;
         historySelect.appendChild(option);
     });
     if (selectedSession) historySelect.value = String(sessionHistory.indexOf(selectedSession));
@@ -743,7 +852,12 @@ function showTab(tab) {
 
 function showUploadResults(upload) {
     document.getElementById("uploadOriginal").src = upload.original;
-    document.getElementById("uploadOverlay").src = upload.overlay;
+    const overlay = document.getElementById("uploadOverlay");
+    overlay.src = upload.overlay;
+    overlay.alt = overlayLabel(upload.target);
+    document.getElementById("uploadOverlayCaption").textContent = overlay.alt;
+    const model = upload.model === "coco" ? "COCO" : "ImageNet";
+    document.getElementById("uploadResultsHeading").textContent = `${model} analysis results`;
     displayPredictions(upload.predictions, document.getElementById("uploadPredictions"));
     uploadResults.hidden = false;
     uploadStatus.textContent = "Analysis complete.";
@@ -755,6 +869,7 @@ async function submitUpload(event) {
 
     const formData = new FormData(uploadForm);
     analyzeButton.disabled = true;
+    uploadModel.disabled = true;
     uploadStatus.textContent = "Analyzing image…";
 
     let originalUrl;
@@ -781,6 +896,9 @@ async function submitUpload(event) {
 
         if (latestUpload) URL.revokeObjectURL(latestUpload.original);
         latestUpload = { ...result, original: originalUrl };
+        if (result.model === "coco") {
+            latestUpload.target = { ...result.predictions[0], map_version: result.map_version };
+        }
         uploadedRound = latestUpload;
         uploadResults.hidden = true;
         document.getElementById("uploadOriginal").removeAttribute("src");
@@ -794,6 +912,7 @@ async function submitUpload(event) {
         uploadStatus.textContent = error.message || "Could not analyze the image.";
     } finally {
         analyzeButton.disabled = false;
+        uploadModel.disabled = false;
     }
 }
 
@@ -815,6 +934,8 @@ submitButton.addEventListener("click", submitSelection);
 nextButton.addEventListener("click", getNextImage);
 uploadForm.addEventListener("submit", submitUpload);
 sessionForm.addEventListener("submit", startSession);
+sessionMode.addEventListener("change", () => { sessionStartStatus.textContent = ""; });
+targetClass.addEventListener("change", changeCocoTarget);
 historySelect.addEventListener("change", () => selectHistorySession(Number(historySelect.value)));
 
 for (const [index, tab] of tabs.entries()) {

@@ -1,110 +1,3 @@
-
-# from flask import Flask, request, jsonify, send_from_directory
-# from script.calculateScore import calculate_similarity
-
-# from PIL import Image
-# from io import BytesIO
-# import base64
-# import binascii
-
-# import json
-# import re
-# from pathlib import Path
-
-# app = Flask(__name__)
-
-# PREDICTIONS_PATH = (
-#     Path(__file__).resolve().parent
-#     / "resnet_output"
-#     / "predictions.json"
-# )
-
-# @app.route("/api/compare", methods=["POST"])
-# def compare():
-#     try:
-#         # Get JSON sent by JavaScript
-#         data = request.get_json()
-
-#         if not isinstance(data, dict):
-#             return jsonify({"error": "Invalid JSON"}), 400
-
-#         mask_data = data.get("mask")
-
-#         if not isinstance(mask_data, str):
-#             return jsonify({"error": "Missing mask"}), 400
-
-#         # Remove Base64 data URL prefix
-#         prefix = "data:image/png;base64,"
-
-#         if not mask_data.startswith(prefix):
-#             return jsonify({"error": "Invalid image format"}), 400
-
-#         encoded_image = mask_data[len(prefix):]
-
-#         # Convert Base64 string into image bytes
-#         image_bytes = base64.b64decode(
-#             encoded_image,
-#             validate=True
-#         )
-
-#         # Open image using PIL
-#         user_image = Image.open(BytesIO(image_bytes))
-#         user_image.load()
-
-#         user_image_id = data.get("id")
-
-#         # Call our scoring function
-#         score = calculate_similarity(user_image, user_image_id)
-
-#         # Return result to JavaScript
-#         return jsonify({
-#             "score": round(score, 2)
-#         })
-
-#     except (ValueError, binascii.Error, OSError):
-#         return jsonify({
-#             "error": "Could not process selection"
-#         }), 400
-
-# @app.route("/")
-# def index():
-#     return send_from_directory(".", "index.html")
-
-
-# @app.route("/images/<path:filename>")
-# def images(filename):
-#     return send_from_directory("images", filename)
-
-
-# @app.route("/resnet_output/<path:filename>")
-# def outputs(filename):
-#     # Only expose the generated overlay images
-#     if not filename.endswith("_overlay.png"):
-#         return jsonify({"error": "Not found"}), 404
-
-#     return send_from_directory("resnet_output", filename)
-
-
-# @app.route("/api/predictions/<image_name>", methods=["GET"])
-# def get_image_predictions(image_name):
-#     # Only allow filenames like image_1.jpg
-#     if not re.fullmatch(r"image_[1-9]\d*\.jpg", image_name):
-#         return jsonify({"error": "Invalid image name"}), 400
-
-#     with open(PREDICTIONS_PATH, "r", encoding="utf-8") as file:
-#         predictions = json.load(file)
-
-#     image_predictions = predictions.get(image_name)
-
-#     if image_predictions is None:
-#         return jsonify({"error": "Predictions not found"}), 404
-
-#     return jsonify(image_predictions)
-
-# if __name__ == "__main__":
-#     app.run(debug=True)
-
-
 from flask import (
     Flask,
     Request,
@@ -115,16 +8,24 @@ from flask import (
 )
 
 from script.calculateScore import calculate_similarity
+from script.coco_rounds import (
+    COCO_MAP_VERSION, COCO_MAP_VERSIONS, download_coco_overlay,
+    load_coco_predictions, score_coco_selection
+)
 from supabase_client import supabase
 
 from PIL import Image, ImageOps
 from io import BytesIO
+from pathlib import Path
 from werkzeug.exceptions import RequestEntityTooLarge
 
 import base64
 import binascii
+import os
 import re
 from threading import Lock
+
+import numpy as np
 
 UPLOAD_MAX_BYTES = 10 * 1024 * 1024
 UPLOAD_MAX_PIXELS = 12_000_000
@@ -152,9 +53,14 @@ class UploadRequest(Request):
 
 app = Flask(__name__)
 app.request_class = UploadRequest
+app.config["COCO_CHECKPOINT_PATH"] = os.environ.get(
+    "COCO_CHECKPOINT_PATH",
+    str(Path(app.root_path) / "models" / "tresnet_l_COCO__448_90_0.pth")
+)
 
 gradcam_lock = Lock()
 gradcam_resources = None
+coco_classifier = None
 
 
 def analyze_uploaded_image(image):
@@ -170,12 +76,33 @@ def analyze_uploaded_image(image):
         return analyze_image(image, model, labels)
 
 
+def analyze_coco_upload(image):
+    global coco_classifier
+
+    from script.coco_classifier import CocoClassifier
+
+    with gradcam_lock:
+        if coco_classifier is None:
+            checkpoint = Path(app.config["COCO_CHECKPOINT_PATH"])
+            coco_classifier = CocoClassifier(checkpoint)
+        predictions, maps = coco_classifier.analyze(image, map_count=1)
+
+    heatmap, overlay = maps[0]
+    heatmap = np.asarray(
+        Image.fromarray(heatmap).resize((224, 224), Image.Resampling.BILINEAR)
+    )
+    return overlay, predictions, heatmap / max(heatmap.max(), 1e-8)
+
+
 @app.route(UPLOAD_PATH, methods=["POST"])
 def analyze_image_upload():
     try:
         upload = request.files.get("image")
         if upload is None:
             return jsonify({"error": "Choose an image to upload."}), 400
+        model_name = request.form.get("model", "resnet")
+        if model_name not in ("resnet", "coco"):
+            return jsonify({"error": "Choose ImageNet or COCO."}), 400
 
         with Image.open(upload.stream) as source:
             if source.format not in ("JPEG", "PNG"):
@@ -200,7 +127,10 @@ def analyze_image_upload():
         return jsonify({"error": "Could not read the uploaded image."}), 400
 
     try:
-        overlay, predictions, heatmap = analyze_uploaded_image(image)
+        if model_name == "coco":
+            overlay, predictions, heatmap = analyze_coco_upload(image)
+        else:
+            overlay, predictions, heatmap = analyze_uploaded_image(image)
         with BytesIO() as output:
             overlay.save(output, format="PNG")
             encoded_overlay = base64.b64encode(output.getvalue()).decode("ascii")
@@ -209,9 +139,14 @@ def analyze_image_upload():
             "overlay": f"data:image/png;base64,{encoded_overlay}",
             "width": overlay.width,
             "height": overlay.height,
+            "model": model_name,
+            "map_version": COCO_MAP_VERSION if model_name == "coco" else None,
             "predictions": predictions,
             "saliencyMask": (heatmap >= 0.4).astype(int).tolist()
         })
+    except FileNotFoundError:
+        app.logger.exception("Model files unavailable for image analysis")
+        return jsonify({"error": "The selected model's weights are unavailable."}), 503
     except Exception:
         app.logger.exception("Uploaded image analysis failed")
         return jsonify({"error": "Could not analyze the image."}), 500
@@ -232,6 +167,8 @@ def compare():
 
         mask_data = data.get("mask")
         user_image_id = data.get("id")
+        class_id = data.get("class_id")
+        map_version = data.get("map_version")
 
         # Validate received data
         if not isinstance(mask_data, str):
@@ -239,6 +176,10 @@ def compare():
 
         if type(user_image_id) is not int or user_image_id < 1:
             return jsonify({"error": "Invalid image ID"}), 400
+        if "class_id" in data and (type(class_id) is not int or not 0 <= class_id < 80):
+            return jsonify({"error": "Invalid COCO class ID"}), 400
+        if map_version is not None and (class_id is None or map_version not in COCO_MAP_VERSIONS):
+            return jsonify({"error": "Invalid COCO map version"}), 400
 
         # Validate Base64 prefix
         prefix = "data:image/png;base64,"
@@ -264,16 +205,17 @@ def compare():
         }), 400
 
     try:
-        # Calculate score using Supabase heatmap
-        score = calculate_similarity(
-            user_image,
-            user_image_id
-        )
+        if class_id is None:
+            score = calculate_similarity(user_image, user_image_id)
+        else:
+            score = score_coco_selection(user_image, user_image_id, class_id, map_version)
 
         return jsonify({
             "score": round(score, 2)
         })
 
+    except FileNotFoundError:
+        return jsonify({"error": "Heatmap not found"}), 404
     except Exception:
         app.logger.exception("Similarity calculation failed")
 
@@ -285,6 +227,32 @@ def compare():
 # ==============================
 # Main page
 # ==============================
+
+@app.route("/api/coco/predictions")
+def coco_predictions():
+    try:
+        catalog = load_coco_predictions()
+        if catalog:
+            return jsonify(catalog)
+    except Exception:
+        app.logger.exception("COCO predictions could not be loaded from Supabase")
+    return jsonify({"error": "COCO rounds are unavailable"}), 503
+
+
+@app.route("/coco_output/<int:image_id>/<int:class_id>.png")
+@app.route("/coco_output/<version>/<int:image_id>/<int:class_id>.png")
+def coco_overlay(image_id, class_id, version=None):
+    if version not in COCO_MAP_VERSIONS:
+        return jsonify({"error": "Heatmap not found"}), 404
+    try:
+        data = download_coco_overlay(image_id, class_id, version)
+        return send_file(BytesIO(data), mimetype="image/png")
+    except FileNotFoundError:
+        return jsonify({"error": "This COCO heatmap version is unavailable"}), 404
+    except Exception:
+        app.logger.exception("COCO overlay could not be downloaded from Supabase")
+        return jsonify({"error": "Could not load COCO heatmap"}), 502
+
 
 @app.route("/")
 def index():

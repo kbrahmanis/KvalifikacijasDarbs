@@ -33,9 +33,10 @@ def load_heatmap(image_id):
 
 
 def calculate_similarity(user_image, user_image_id, threshold=0.4):
-    # Load numerical Grad-CAM heatmap
-    heatmap = load_heatmap(user_image_id)
+    return score_heatmap(user_image, load_heatmap(user_image_id), threshold)
 
+
+def score_heatmap(user_image, heatmap, threshold=0.4):
     # Normalize heatmap to [0,1]
     heatmap = np.clip(heatmap, 0, None)
 

@@ -1,0 +1,1706 @@
+{
+  "model": "TResNet-v2-L + ML-Decoder (MS-COCO, 448 px)",
+  "saliency_method": "Smoothed HiResCAM",
+  "images": {
+    "image_1.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 3,
+          "category": "motorcycle",
+          "confidence": 97.35,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 1,
+          "category": "bicycle",
+          "confidence": 92.6,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 25,
+          "category": "umbrella",
+          "confidence": 88.58,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 26,
+          "category": "handbag",
+          "confidence": 78.02,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_2.jpg": {
+      "predictions": [
+        {
+          "class_id": 13,
+          "category": "bench",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 60,
+          "category": "dining table",
+          "confidence": 43.29,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 14,
+          "category": "bird",
+          "confidence": 33.49,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 2,
+          "category": "car",
+          "confidence": 32.12,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 58,
+          "category": "potted plant",
+          "confidence": 25.38,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_3.jpg": {
+      "predictions": [
+        {
+          "class_id": 72,
+          "category": "refrigerator",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 47,
+          "category": "apple",
+          "confidence": 79.24,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 63.09,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_4.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 99.56,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 47,
+          "category": "apple",
+          "confidence": 98.68,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 49,
+          "category": "orange",
+          "confidence": 96.16,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 44,
+          "category": "spoon",
+          "confidence": 94.2,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_5.jpg": {
+      "predictions": [
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 68,
+          "category": "microwave",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 58,
+          "category": "potted plant",
+          "confidence": 99.97,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 99.96,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_6.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 57,
+          "category": "couch",
+          "confidence": 99.97,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 53,
+          "category": "pizza",
+          "confidence": 99.94,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 73,
+          "category": "book",
+          "confidence": 97.34,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 65,
+          "category": "remote",
+          "confidence": 81.23,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_7.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 97.5,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 43,
+          "category": "knife",
+          "confidence": 91.38,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 68,
+          "category": "microwave",
+          "confidence": 86.09,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 70,
+          "category": "toaster",
+          "confidence": 75.99,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_8.jpg": {
+      "predictions": [
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 15,
+          "category": "cat",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 60,
+          "category": "dining table",
+          "confidence": 99.99,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 67,
+          "category": "cell phone",
+          "confidence": 99.18,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_9.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 28,
+          "category": "suitcase",
+          "confidence": 99.85,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 98.1,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 73,
+          "category": "book",
+          "confidence": 85.43,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 27,
+          "category": "tie",
+          "confidence": 73.82,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_10.jpg": {
+      "predictions": [
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 68,
+          "category": "microwave",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 96.47,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 91.48,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_11.jpg": {
+      "predictions": [
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 99.27,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 44,
+          "category": "spoon",
+          "confidence": 98.91,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 69.02,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 64.15,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_12.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 30,
+          "category": "skis",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 99.38,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 26,
+          "category": "handbag",
+          "confidence": 35.48,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 32.42,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_13.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 99.99,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 30,
+          "category": "skis",
+          "confidence": 99.94,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 31,
+          "category": "snowboard",
+          "confidence": 30.75,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 27.4,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_14.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 30,
+          "category": "skis",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 99.97,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 67,
+          "category": "cell phone",
+          "confidence": 31.94,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 31,
+          "category": "snowboard",
+          "confidence": 30.25,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_15.jpg": {
+      "predictions": [
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 58,
+          "category": "potted plant",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 99.97,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 99.51,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 75,
+          "category": "vase",
+          "confidence": 93.65,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_16.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 30,
+          "category": "skis",
+          "confidence": 99.99,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 2,
+          "category": "car",
+          "confidence": 43.53,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 13,
+          "category": "bench",
+          "confidence": 41.32,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_17.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 30,
+          "category": "skis",
+          "confidence": 99.64,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 31,
+          "category": "snowboard",
+          "confidence": 89.49,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 85.95,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 13,
+          "category": "bench",
+          "confidence": 41.83,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_18.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 30,
+          "category": "skis",
+          "confidence": 98.95,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 93.88,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 31,
+          "category": "snowboard",
+          "confidence": 48.36,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 2,
+          "category": "car",
+          "confidence": 34.09,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_19.jpg": {
+      "predictions": [
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 99.98,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 99.17,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 43,
+          "category": "knife",
+          "confidence": 98.24,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 60,
+          "category": "dining table",
+          "confidence": 94.27,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 87.91,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_20.jpg": {
+      "predictions": [
+        {
+          "class_id": 72,
+          "category": "refrigerator",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 58,
+          "category": "potted plant",
+          "confidence": 99.94,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 99.87,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 60,
+          "category": "dining table",
+          "confidence": 98.58,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_21.jpg": {
+      "predictions": [
+        {
+          "class_id": 57,
+          "category": "couch",
+          "confidence": 98.96,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 95.33,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 94.75,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 68,
+          "category": "microwave",
+          "confidence": 87.48,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 85.84,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_22.jpg": {
+      "predictions": [
+        {
+          "class_id": 72,
+          "category": "refrigerator",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 68,
+          "category": "microwave",
+          "confidence": 99.33,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 98.1,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 97.15,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 89.14,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_23.jpg": {
+      "predictions": [
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 72,
+          "category": "refrigerator",
+          "confidence": 92.85,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 68,
+          "category": "microwave",
+          "confidence": 89.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 61.39,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_24.jpg": {
+      "predictions": [
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 99.52,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 97.44,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 97.34,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_25.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 99.99,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 43,
+          "category": "knife",
+          "confidence": 98.69,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 49,
+          "category": "orange",
+          "confidence": 98.46,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 93.07,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_26.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 99.98,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 43,
+          "category": "knife",
+          "confidence": 99.65,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 49,
+          "category": "orange",
+          "confidence": 98.51,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 47,
+          "category": "apple",
+          "confidence": 84.91,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_27.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 99.49,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 97.47,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 46,
+          "category": "banana",
+          "confidence": 89.23,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 86.96,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_28.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 36,
+          "category": "skateboard",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 13,
+          "category": "bench",
+          "confidence": 90.49,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 2,
+          "category": "car",
+          "confidence": 79.86,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 1,
+          "category": "bicycle",
+          "confidence": 57.69,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_29.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 63,
+          "category": "laptop",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 99.74,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 62,
+          "category": "tv",
+          "confidence": 99.31,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 67.28,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_30.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 36,
+          "category": "skateboard",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 14,
+          "category": "bird",
+          "confidence": 31.62,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 28.95,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 2,
+          "category": "car",
+          "confidence": 28.84,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_31.jpg": {
+      "predictions": [
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 99.95,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 44,
+          "category": "spoon",
+          "confidence": 63.19,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 58,
+          "category": "potted plant",
+          "confidence": 63.09,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 50.04,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 75,
+          "category": "vase",
+          "confidence": 47.19,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_32.jpg": {
+      "predictions": [
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 72,
+          "category": "refrigerator",
+          "confidence": 64.12,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 60,
+          "category": "dining table",
+          "confidence": 63.97,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 68,
+          "category": "microwave",
+          "confidence": 63.65,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_33.jpg": {
+      "predictions": [
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_34.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 37,
+          "category": "surfboard",
+          "confidence": 96.12,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 33,
+          "category": "kite",
+          "confidence": 65.39,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 8,
+          "category": "boat",
+          "confidence": 60.03,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 26,
+          "category": "handbag",
+          "confidence": 50.44,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_35.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 76,
+          "category": "scissors",
+          "confidence": 87.05,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 79,
+          "category": "toothbrush",
+          "confidence": 84.19,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 43,
+          "category": "knife",
+          "confidence": 62.1,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 42,
+          "category": "fork",
+          "confidence": 60.25,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_36.jpg": {
+      "predictions": [
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 60,
+          "category": "dining table",
+          "confidence": 99.99,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 99.96,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 99.05,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 98.74,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_37.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 7,
+          "category": "truck",
+          "confidence": 99.72,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 2,
+          "category": "car",
+          "confidence": 97.13,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 19,
+          "category": "cow",
+          "confidence": 94.31,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 26,
+          "category": "handbag",
+          "confidence": 74.03,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_38.jpg": {
+      "predictions": [
+        {
+          "class_id": 44,
+          "category": "spoon",
+          "confidence": 99.69,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 99.62,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 43,
+          "category": "knife",
+          "confidence": 99.18,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 40,
+          "category": "wine glass",
+          "confidence": 93.66,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 87.23,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_39.jpg": {
+      "predictions": [
+        {
+          "class_id": 49,
+          "category": "orange",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 46,
+          "category": "banana",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 51.1,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 48.88,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 45.57,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_40.jpg": {
+      "predictions": [
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 99.95,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 98.03,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 40,
+          "category": "wine glass",
+          "confidence": 96.0,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_41.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 16,
+          "category": "dog",
+          "confidence": 99.96,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 80.69,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 56,
+          "category": "chair",
+          "confidence": 61.92,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 28,
+          "category": "suitcase",
+          "confidence": 53.06,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_42.jpg": {
+      "predictions": [
+        {
+          "class_id": 77,
+          "category": "teddy bear",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 75,
+          "category": "vase",
+          "confidence": 42.35,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 27,
+          "category": "tie",
+          "confidence": 41.35,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 40.64,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_43.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 99.9,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 77,
+          "category": "teddy bear",
+          "confidence": 94.42,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 30,
+          "category": "skis",
+          "confidence": 70.26,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 31,
+          "category": "snowboard",
+          "confidence": 66.63,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 61.62,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_44.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 95.04,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 44,
+          "category": "spoon",
+          "confidence": 76.98,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 73.12,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 69,
+          "category": "oven",
+          "confidence": 70.81,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_45.jpg": {
+      "predictions": [
+        {
+          "class_id": 1,
+          "category": "bicycle",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 9,
+          "category": "traffic light",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 90.86,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 26,
+          "category": "handbag",
+          "confidence": 73.63,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 56.01,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_46.jpg": {
+      "predictions": [
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 62,
+          "category": "tv",
+          "confidence": 96.85,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 67,
+          "category": "cell phone",
+          "confidence": 51.86,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 61,
+          "category": "toilet",
+          "confidence": 49.42,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 47.77,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_47.jpg": {
+      "predictions": [
+        {
+          "class_id": 16,
+          "category": "dog",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 0,
+          "category": "person",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 1,
+          "category": "bicycle",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 81.55,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 74,
+          "category": "clock",
+          "confidence": 64.53,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_48.jpg": {
+      "predictions": [
+        {
+          "class_id": 1,
+          "category": "bicycle",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 25,
+          "category": "umbrella",
+          "confidence": 50.28,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 48.73,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 24,
+          "category": "backpack",
+          "confidence": 44.12,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_49.jpg": {
+      "predictions": [
+        {
+          "class_id": 61,
+          "category": "toilet",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 58,
+          "category": "potted plant",
+          "confidence": 79.84,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 45.15,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 39,
+          "category": "bottle",
+          "confidence": 38.67,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 32.34,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    },
+    "image_50.jpg": {
+      "predictions": [
+        {
+          "class_id": 15,
+          "category": "cat",
+          "confidence": 100.0,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 45,
+          "category": "bowl",
+          "confidence": 99.68,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 61,
+          "category": "toilet",
+          "confidence": 77.54,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 71,
+          "category": "sink",
+          "confidence": 74.94,
+          "map_version": "hirescam-smoothed"
+        },
+        {
+          "class_id": 41,
+          "category": "cup",
+          "confidence": 39.09,
+          "map_version": "hirescam-smoothed"
+        }
+      ]
+    }
+  }
+}
