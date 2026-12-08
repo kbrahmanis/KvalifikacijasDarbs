@@ -3,3 +3,4 @@ script/__pycache__/
 *.__pycache__
 .venv/
 .env
+/models/tresnet_l_COCO__448_90_0.pth

@@ -28,14 +28,20 @@
         <section id="guessPanel" role="tabpanel" aria-labelledby="guessTab">
             <h2>Guess what the AI sees!</h2>
             <form id="sessionForm">
+                <label for="sessionMode">Game mode</label>
+                <select id="sessionMode">
+                    <option value="coco">COCO · Explain a prediction</option>
+                    <option value="classic">ImageNet · Classic</option>
+                </select>
                 <label for="sessionLength">Images per session</label>
                 <select id="sessionLength" name="length">
                     <option value="5">5 images</option>
                     <option value="10">10 images</option>
                     <option value="20">20 images</option>
                 </select>
-                <button type="submit">Start session</button>
+                <button id="startSessionButton" type="submit">Start session</button>
             </form>
+            <p id="sessionStartStatus" role="status"></p>
             <div id="sessionProgress" aria-live="polite" hidden>
                 <label for="sessionMeter" id="sessionCompleted"></label>
                 <progress id="sessionMeter" value="0"></progress>
@@ -43,10 +49,15 @@
             </div>
             <p id="roundLabel"></p>
 
-            <p>
+            <p id="guessInstructions">
                 Paint over the areas you believe are most important to the AI's prediction.
             </p>
 
+            <div id="targetPicker" hidden>
+                <label for="targetClass">Model prediction to explain</label>
+                <select id="targetClass"></select>
+                <p id="targetPrompt"></p>
+            </div>
             <div class="images" id="guessBoard" hidden>
                 <canvas id="imageCanvas"></canvas>
                 <div class="guess-actions">
@@ -97,7 +108,7 @@
                         </figure>
                         <figure>
                             <img id="reviewHeatmap" alt="Grad-CAM overlay for this round">
-                            <figcaption>Grad-CAM overlay</figcaption>
+                            <figcaption id="reviewHeatmapCaption">Grad-CAM overlay</figcaption>
                         </figure>
                     </div>
                 </section>
@@ -107,6 +118,11 @@
         <section id="uploadPanel" role="tabpanel" aria-labelledby="uploadTab" hidden>
             <h2>Try your own image</h2>
             <form id="uploadForm">
+                <label for="uploadModel">Model</label>
+                <select id="uploadModel" name="model">
+                    <option value="resnet">ResNet-50 · ImageNet</option>
+                    <option value="coco">TResNet-v2-L · COCO</option>
+                </select>
                 <label for="uploadFile">Choose a JPEG or PNG</label>
                 <input id="uploadFile" name="image" type="file"
                     accept="image/jpeg,image/png" required>
@@ -115,7 +131,7 @@
             <p id="uploadStatus" role="status"></p>
 
             <section id="uploadResults" hidden>
-                <h3>Analysis results</h3>
+                <h3 id="uploadResultsHeading">Analysis results</h3>
                 <div class="image-comparison">
                     <figure>
                         <img id="uploadOriginal" alt="Original uploaded image">
@@ -123,7 +139,7 @@
                     </figure>
                     <figure>
                         <img id="uploadOverlay" alt="Grad-CAM overlay of the uploaded image">
-                        <figcaption>Grad-CAM overlay</figcaption>
+                        <figcaption id="uploadOverlayCaption">Grad-CAM overlay</figcaption>
                     </figure>
                 </div>
                 <h4>Top 5 predictions</h4>

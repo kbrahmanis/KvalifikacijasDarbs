@@ -41,9 +41,22 @@ main {
 }
 
 #sessionLength,
+#sessionMode,
+#uploadModel,
+#targetClass,
 #historySelect {
     font: inherit;
     padding: 8px;
+}
+
+#targetPicker:not([hidden]) {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+}
+
+#targetPrompt {
+    margin: 0;
 }
 
 #historyPicker:not([hidden]) {
