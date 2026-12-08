@@ -1,6 +1,9 @@
-#Python
-script/__pycache__/
-*.__pycache__
-.venv/
+__pycache__/
+*.py[cod]
+/venv/
+/.venv/
 .env
 /models/tresnet_l_COCO__448_90_0.pth
+/photos/
+/resnet_output/
+/coco_output/**/class_maps/

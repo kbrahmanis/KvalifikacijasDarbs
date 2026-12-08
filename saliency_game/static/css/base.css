@@ -1,0 +1,65 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+button {
+    padding: 12px 24px;
+    cursor: pointer;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.tabs [aria-selected="true"] {
+    background: #25486d;
+    color: white;
+}
+
+.image-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+}
+
+.image-comparison figure {
+    margin: 0;
+}
+
+.image-comparison img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: white;
+}
+
+.image-comparison figcaption {
+    margin-top: 8px;
+}
+
+@media (max-width: 650px) {
+    .image-comparison {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+select {
+    font: inherit;
+    padding: 8px;
+}
