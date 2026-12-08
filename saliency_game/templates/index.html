@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>AI Image classification Game</title>
+    <meta name="theme-color" content="#f5f4ed">
+    <title>Saliency Game</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
@@ -13,20 +14,24 @@
     <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 </head>
 <body>
-    <header>
-        <h1>AI Image classification Game</h1>
+    <header class="site-header">
+        <div class="site-bar">
+            <div class="wordmark">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span>Saliency Game</span>
+            </div>
+            <nav class="tabs" role="tablist" aria-label="Game sections">
+                <button type="button" id="guessTab" role="tab" aria-selected="true"
+                    aria-controls="guessPanel">Guess</button>
+                <button type="button" id="uploadTab" role="tab" aria-selected="false"
+                    aria-controls="uploadPanel" tabindex="-1">Upload image</button>
+                <button type="button" id="resultsTab" role="tab" aria-selected="false"
+                    aria-controls="resultsPanel" tabindex="-1">Results</button>
+            </nav>
+        </div>
     </header>
 
-    <main>
-        <div class="tabs" role="tablist" aria-label="Game mode">
-            <button type="button" id="guessTab" role="tab" aria-selected="true"
-                aria-controls="guessPanel">Guess</button>
-            <button type="button" id="uploadTab" role="tab" aria-selected="false"
-                aria-controls="uploadPanel" tabindex="-1">Upload image</button>
-            <button type="button" id="resultsTab" role="tab" aria-selected="false"
-                aria-controls="resultsPanel" tabindex="-1">Results</button>
-        </div>
-
+    <main class="site-main">
         {% include "sections/game.html" %}
 
         {% include "sections/results.html" %}

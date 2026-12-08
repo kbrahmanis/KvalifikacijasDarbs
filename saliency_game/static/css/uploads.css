@@ -1,9 +1,66 @@
 #uploadForm {
     display: grid;
-    justify-items: center;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    align-items: end;
+    gap: 16px;
 }
 
 #uploadFile {
-    max-width: 100%;
+    overflow: hidden;
+    padding: 4px 10px 4px 4px;
+    color: var(--muted);
+}
+
+#uploadFile::file-selector-button {
+    min-height: 36px;
+    margin-right: 10px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--tint);
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#uploadResults {
+    margin-top: 18px;
+}
+
+.practice-image-group {
+    --practice-image-limit: 480px;
+    --practice-image-gap: 18px;
+    --practice-column-width: calc((100cqw - var(--practice-image-gap)) / 2);
+    container-type: inline-size;
+}
+
+#guessBoard.practice-image-group,
+.practice-image-group .image-comparison {
+    column-gap: var(--practice-image-gap);
+}
+
+.practice-image-group :is(#imageCanvas, #imageHeatmap, #uploadOriginal, #uploadOverlay) {
+    width: min(100%, var(--practice-image-limit), var(--practice-column-width),
+        calc(var(--practice-image-limit) * var(--practice-image-ratio)));
+    height: auto;
+    max-height: none;
+    margin-inline: auto;
+    aspect-ratio: var(--practice-image-ratio);
+}
+
+.practice-image-group figcaption {
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    .practice-image-group {
+        --practice-column-width: 100cqw;
+    }
+}
+
+@media (max-width: 720px) {
+    #uploadForm {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

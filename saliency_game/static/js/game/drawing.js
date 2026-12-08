@@ -13,11 +13,11 @@ export function createDrawing(canvas) {
     let lastPosition = null;
     let strokePoints = [];
 
-    function setImage(photo, maxSide, selection) {
+    function setImage(photo, selection, minimumLongSide) {
         image = photo;
-        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
-        const width = Math.max(1, Math.round(image.naturalWidth * scale));
-        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const scale = Math.max(1, minimumLongSide / Math.max(image.naturalWidth, image.naturalHeight));
+        const width = Math.round(image.naturalWidth * scale);
+        const height = Math.round(image.naturalHeight * scale);
         canvas.width = maskCanvas.width = overlayCanvas.width = width;
         canvas.height = maskCanvas.height = overlayCanvas.height = height;
         if (selection) maskContext.putImageData(selection, 0, 0);

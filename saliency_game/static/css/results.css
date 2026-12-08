@@ -1,52 +1,79 @@
-#historyPicker:not([hidden]) {
-    display: grid;
-    justify-items: center;
-    gap: 8px;
+#historyPicker,
+#historyStatus {
+    margin-bottom: 18px;
 }
 
-#historySelect {
-    max-width: 100%;
+#historyPicker {
+    grid-template-columns: max-content minmax(0, 360px);
+    align-items: center;
+    gap: 12px 20px;
+    box-shadow: none;
 }
 
-#reviewComparison[hidden] {
-    display: none;
+#historyStatus {
+    background: var(--tint);
 }
 
 .session-stats {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px 32px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 28px;
+}
+
+.session-stats div {
+    padding: clamp(12px, 2vw, 22px);
+    border-radius: 12px;
+    background: var(--tint);
+}
+
+.session-stats dt {
+    color: var(--muted);
+    font-weight: 600;
 }
 
 .session-stats dd {
-    margin: 4px 0 0;
-    font-weight: bold;
+    margin: 6px 0 0;
+    font-size: clamp(0.95rem, 2vw, 1.25rem);
+    font-weight: 700;
 }
 
 .round-scores {
-    max-width: 460px;
-    margin: 0 auto;
-    padding-left: 32px;
-    text-align: left;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 36px;
+    margin: 10px 0 0;
+    padding-left: 26px;
+    color: var(--muted);
 }
 
-.round-scores li + li {
-    margin-top: 6px;
+.round-scores li {
+    padding-left: 3px;
 }
 
 .round-scores button {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     width: 100%;
-    gap: 12px;
-    padding: 8px 12px;
+    gap: 10px;
+    padding-inline: 12px;
     text-align: left;
 }
 
+.round-scores strong {
+    white-space: nowrap;
+}
+
 .round-scores [aria-pressed="true"] {
-    background: #25486d;
-    color: white;
+    border-color: var(--accent);
+    background: var(--tint);
+}
+
+#roundReview {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
 }
 
 .review-selection {
@@ -56,7 +83,23 @@
 #reviewMask {
     position: absolute;
     inset: 0;
+    border-radius: 12px;
     background: rgba(255, 0, 0, 0.4);
     mask-mode: luminance;
     mask-size: 100% 100%;
+}
+
+@media (max-width: 650px) {
+    #historyPicker,
+    .round-scores {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .session-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .session-stats div:first-child {
+        grid-column: 1 / -1;
+    }
 }

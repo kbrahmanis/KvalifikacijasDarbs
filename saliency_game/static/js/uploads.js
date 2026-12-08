@@ -1,5 +1,5 @@
 import { analyzeUpload, loadPhoto } from "./api.js";
-import { displayPredictions, overlayLabel } from "./presentation.js";
+import { displayPredictions, overlayLabel, setPracticeImageRatio } from "./presentation.js";
 
 export function createUploads(onUploadReady) {
     const form = document.getElementById("uploadForm");
@@ -12,9 +12,9 @@ export function createUploads(onUploadReady) {
     const predictions = document.getElementById("uploadPredictions");
     const caption = document.getElementById("uploadOverlayCaption");
     const heading = document.getElementById("uploadResultsHeading");
-    let originalUrl;
 
     function showResults(upload) {
+        setPracticeImageRatio(results, upload.photo);
         original.src = upload.original;
         overlay.src = upload.overlay;
         overlay.alt = overlayLabel(upload.target);
@@ -32,24 +32,19 @@ export function createUploads(onUploadReady) {
         analyze.disabled = model.disabled = true;
         status.textContent = "Analyzing image…";
 
-        let nextUrl;
         try {
             const result = await analyzeUpload(formData);
-            nextUrl = URL.createObjectURL(formData.get("image"));
-            const photo = await loadPhoto(nextUrl);
+            const photo = await loadPhoto(result.original);
             const target = result.model === "coco"
                 ? { ...result.predictions[0], map_version: result.map_version }
                 : null;
-            if (originalUrl) URL.revokeObjectURL(originalUrl);
-            originalUrl = nextUrl;
             results.hidden = true;
             original.removeAttribute("src");
             overlay.removeAttribute("src");
             predictions.replaceChildren();
             status.textContent = "Image ready. Submit your guess to see the results.";
-            onUploadReady({ ...result, original: originalUrl, photo, target });
+            onUploadReady({ ...result, photo, target });
         } catch (error) {
-            if (nextUrl) URL.revokeObjectURL(nextUrl);
             status.textContent = error.message || "Could not analyze the image.";
         } finally {
             analyze.disabled = model.disabled = false;

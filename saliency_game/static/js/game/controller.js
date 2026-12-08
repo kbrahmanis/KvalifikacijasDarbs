@@ -86,7 +86,7 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
                 target: practice.target,
                 returnLabel: session ? "Resume session" : "Back to sessions"
             });
-            view.showImage(practice.photo, null, 1200);
+            view.showImage(practice.photo);
             view.setGuessEnabled(true);
             return;
         }

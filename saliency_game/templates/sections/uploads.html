@@ -1,20 +1,27 @@
 <section id="uploadPanel" role="tabpanel" aria-labelledby="uploadTab" hidden>
-    <h2>Try your own image</h2>
-    <form id="uploadForm">
-        <label for="uploadModel">Model</label>
-        <select id="uploadModel" name="model">
-            <option value="resnet">ResNet-50 · ImageNet</option>
-            <option value="coco">TResNet-v2-L · COCO</option>
-        </select>
-        <label for="uploadFile">Choose a JPEG or PNG</label>
-        <input id="uploadFile" name="image" type="file"
-            accept="image/jpeg,image/png" required>
-        <button id="analyzeButton" type="submit">Analyze image</button>
+    <header class="page-heading">
+        <h1>Try your own image</h1>
+        <p>Choose a model and a photo to create a practice round.</p>
+    </header>
+    <form id="uploadForm" class="surface">
+        <div class="field">
+            <label for="uploadModel">Model</label>
+            <select id="uploadModel" name="model">
+                <option value="resnet">ResNet-50 · ImageNet</option>
+                <option value="coco">TResNet-v2-L · COCO</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="uploadFile">Choose a JPEG or PNG</label>
+            <input id="uploadFile" name="image" type="file"
+                accept="image/jpeg,image/png" required>
+        </div>
+        <button id="analyzeButton" class="primary-button" type="submit">Analyze image</button>
     </form>
-    <p id="uploadStatus" role="status"></p>
+    <p id="uploadStatus" class="notice" role="status"></p>
 
-    <section id="uploadResults" hidden>
-        <h3 id="uploadResultsHeading">Analysis results</h3>
+    <section id="uploadResults" class="surface practice-image-group" hidden>
+        <h2 id="uploadResultsHeading">Analysis results</h2>
         <div class="image-comparison">
             <figure>
                 <img id="uploadOriginal" alt="Original uploaded image">
@@ -25,7 +32,7 @@
                 <figcaption id="uploadOverlayCaption">Grad-CAM overlay</figcaption>
             </figure>
         </div>
-        <h4>Top 5 predictions</h4>
-        <div id="uploadPredictions"></div>
+        <h3>Top 5 predictions</h3>
+        <div id="uploadPredictions" class="prediction-list"></div>
     </section>
 </section>

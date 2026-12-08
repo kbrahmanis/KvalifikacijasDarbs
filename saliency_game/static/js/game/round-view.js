@@ -1,4 +1,4 @@
-import { displayPredictions, overlayLabel } from "../presentation.js";
+import { displayPredictions, overlayLabel, setPracticeImageRatio } from "../presentation.js";
 import { createDrawing } from "./drawing.js";
 
 export function createRoundView({ onSubmit, onNext, onTargetChange }) {
@@ -42,6 +42,7 @@ export function createRoundView({ onSubmit, onNext, onTargetChange }) {
     }
 
     function prepare({ roundLabel, predictions, target, returnLabel }) {
+        board.classList.toggle("practice-image-group", Boolean(returnLabel));
         board.hidden = false;
         label.textContent = roundLabel;
         picker.hidden = !predictions;
@@ -70,8 +71,10 @@ export function createRoundView({ onSubmit, onNext, onTargetChange }) {
         next.hidden = false;
     }
 
-    function showImage(photo, selection, maxSide = Infinity) {
-        drawing.setImage(photo, maxSide, selection);
+    function showImage(photo, selection) {
+        const practice = board.classList.contains("practice-image-group");
+        if (practice) setPracticeImageRatio(board, photo);
+        drawing.setImage(photo, selection, practice ? 480 : 0);
         canvas.hidden = false;
     }
 

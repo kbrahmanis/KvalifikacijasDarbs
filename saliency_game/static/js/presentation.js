@@ -28,6 +28,10 @@ export function overlayLabel(target) {
     return target ? `${method} overlay for ${target.category}` : `${method} overlay`;
 }
 
+export function setPracticeImageRatio(container, photo) {
+    container.style.setProperty("--practice-image-ratio", photo.naturalWidth / photo.naturalHeight);
+}
+
 export function averageScore(rounds) {
     const total = rounds.reduce((sum, round) => sum + round.score, 0);
     return (total / rounds.length).toFixed(2);
