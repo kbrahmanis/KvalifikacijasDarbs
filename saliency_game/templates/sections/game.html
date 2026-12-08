@@ -1,0 +1,53 @@
+<section id="guessPanel" role="tabpanel" aria-labelledby="guessTab">
+    <h2>Guess what the AI sees!</h2>
+    <form id="sessionForm">
+        <label for="sessionMode">Game mode</label>
+        <select id="sessionMode">
+            <option value="coco">COCO · Explain a prediction</option>
+            <option value="classic">ImageNet · Classic</option>
+        </select>
+        <label for="sessionLength">Images per session</label>
+        <select id="sessionLength" name="length">
+            <option value="5">5 images</option>
+            <option value="10">10 images</option>
+            <option value="20">20 images</option>
+        </select>
+        <button id="startSessionButton" type="submit">Start session</button>
+    </form>
+    <p id="sessionStartStatus" role="status"></p>
+    <div id="sessionProgress" aria-live="polite" hidden>
+        <label for="sessionMeter" id="sessionCompleted"></label>
+        <progress id="sessionMeter" value="0"></progress>
+        <span id="sessionAverage"></span>
+    </div>
+    <p id="roundLabel"></p>
+
+    <p id="guessInstructions">
+        Paint over the areas you believe are most important to the AI's prediction.
+    </p>
+
+    <div id="targetPicker" hidden>
+        <label for="targetClass">Model prediction to explain</label>
+        <select id="targetClass"></select>
+        <p id="targetPrompt"></p>
+    </div>
+    <div class="images" id="guessBoard" hidden>
+        <canvas id="imageCanvas"></canvas>
+        <div class="guess-actions">
+            <div class="controls">
+                <button id="clearButton">Clear</button>
+                <button id="submitButton">Submit</button>
+                <button id="nextButton" hidden>Next</button>
+            </div>
+            <p id="similarityScore" role="status"></p>
+        </div>
+
+        <img id="imageHeatmap" alt="Grad-CAM overlay" hidden>
+
+        <section id="results" hidden>
+            <h2>AI Results</h2>
+            <h3>Top 5 predictions</h3>
+            <div id="predictions"></div>
+        </section>
+    </div>
+</section>

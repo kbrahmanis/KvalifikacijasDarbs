@@ -1,0 +1,35 @@
+<section id="resultsPanel" role="tabpanel" aria-labelledby="resultsTab" hidden>
+    <h2>Results</h2>
+    <p id="historyStatus" role="status">No sessions have been logged yet.</p>
+    <div id="historyPicker" hidden>
+        <label for="historySelect">Completed sessions</label>
+        <select id="historySelect"></select>
+    </div>
+    <section id="sessionReview" aria-labelledby="reviewHeading" hidden>
+        <h3 id="reviewHeading" tabindex="-1">Session results</h3>
+        <dl class="session-stats">
+            <div><dt>Average</dt><dd id="reviewAverage"></dd></div>
+            <div><dt>Best round</dt><dd id="reviewBest"></dd></div>
+            <div><dt>Worst round</dt><dd id="reviewWorst"></dd></div>
+        </dl>
+        <h4>Round scores</h4>
+        <ol id="roundScores" class="round-scores"></ol>
+        <section id="roundReview" aria-labelledby="roundReviewHeading" hidden>
+            <h4 id="roundReviewHeading" tabindex="-1"></h4>
+            <p id="reviewStatus" role="status" hidden></p>
+            <div id="reviewComparison" class="image-comparison">
+                <figure>
+                    <div class="review-selection">
+                        <img id="reviewOriginal" alt="Original image with your selection">
+                        <div id="reviewMask" aria-hidden="true"></div>
+                    </div>
+                    <figcaption>Your selection</figcaption>
+                </figure>
+                <figure>
+                    <img id="reviewHeatmap" alt="Grad-CAM overlay for this round">
+                    <figcaption id="reviewHeatmapCaption">Grad-CAM overlay</figcaption>
+                </figure>
+            </div>
+        </section>
+    </section>
+</section>

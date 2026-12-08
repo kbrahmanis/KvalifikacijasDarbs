@@ -1,0 +1,99 @@
+.images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+}
+
+.images:has(#imageHeatmap[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+#guessBoard[hidden] {
+    display: none;
+}
+
+#sessionForm:not([hidden]),
+#sessionProgress:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+#targetPicker:not([hidden]) {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+}
+
+#targetPrompt {
+    margin: 0;
+}
+
+#sessionMeter {
+    width: min(160px, 100%);
+}
+
+#imageCanvas {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 700px);
+    max-height: min(100%, 640px);
+    margin: 24px auto;
+
+    border: 1px solid #ccc;
+    border-radius: 8px;
+
+    cursor: crosshair;
+    touch-action: none;
+}
+
+#imageHeatmap {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 700px);
+    max-height: min(100%, 640px);
+    margin: 24px auto;
+
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+#imageCanvas[hidden],
+#imageHeatmap[hidden] {
+    display: none;
+}
+
+.guess-actions,
+#results {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 651px) {
+    #imageHeatmap {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+#nextButton[hidden] {
+    display: none;
+}
+
+@media (max-width: 650px) {
+    .images {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

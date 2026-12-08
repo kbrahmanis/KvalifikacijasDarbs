@@ -1,0 +1,9 @@
+#uploadForm {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+}
+
+#uploadFile {
+    max-width: 100%;
+}
