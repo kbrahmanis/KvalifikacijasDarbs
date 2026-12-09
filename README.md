@@ -2,6 +2,8 @@
 
 A Flask game where players mark the regions they think contributed to an image classification. ImageNet rounds use ResNet-50 with Grad-CAM. COCO rounds use TResNet-v2-L with smoothed HiResCAM. Players can also upload a photo for a practice round.
 
+https://github.com/user-attachments/assets/85d768d3-ae83-4033-97fd-0f23fd478e29
+
 ## Run locally
 
 Install the Python dependencies into your environment with `python -m pip install -r requirements.txt`. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the project-root `.env` file. Flask reads the quiz images, predictions, and maps from Supabase using these server-side credentials.
