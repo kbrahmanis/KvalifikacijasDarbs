@@ -1,2 +1,31 @@
-# KvalifikacijasDarbs
+# Saliency game
 
+A Flask game where players mark the regions they think contributed to an image classification. ImageNet rounds use ResNet-50 with Grad-CAM. COCO rounds use TResNet-v2-L with smoothed HiResCAM. Players can also upload a photo for a practice round.
+
+## Run locally
+
+Install the Python dependencies into your environment with `python -m pip install -r requirements.txt`. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the project-root `.env` file. Flask reads the quiz images, predictions, and maps from Supabase using these server-side credentials.
+
+COCO upload analysis loads the checkpoint from `models/tresnet_l_COCO__448_90_0.pth`. Set `COCO_CHECKPOINT_PATH` to use a different local path. ImageNet and COCO upload analysis both load their models on first use.
+
+```powershell
+python app.py
+```
+
+Open `http://127.0.0.1:5000/`
+
+## Project layout
+
+| Location | Responsibility |
+|---|---|
+| `app.py` | Flask entry point |
+| `saliency_game/routes/` | Page, asset, quiz, and upload endpoints |
+| `saliency_game/services/` | Quiz scoring, COCO Storage lookup, and upload analysis |
+| `saliency_game/models/` | Model inference and heatmap rendering |
+| `saliency_game/templates/sections/` | Guess, Results, and Upload tab markup |
+| `saliency_game/static/js/` | Browser modules for drawing, quiz rounds, saved results, and uploads |
+| `saliency_game/static/css/` | Shared and tab-specific styles |
+| `tools/` | Offline downloads, map generation, database imports, and diagnostics |
+| `supabase/migrations/` | Database schema migrations |
+
+Generated checkpoints and overlays are local data. The live quiz uses uploaded Storage objects. Completed session scores and selections are stored in the browser's IndexedDB.

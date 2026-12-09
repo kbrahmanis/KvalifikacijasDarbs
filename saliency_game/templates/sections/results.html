@@ -1,0 +1,37 @@
+<section id="resultsPanel" role="tabpanel" aria-labelledby="resultsTab" hidden>
+    <header class="page-heading">
+        <h1>Session results</h1>
+    </header>
+    <p id="historyStatus" class="notice surface" role="status">No sessions have been logged yet.</p>
+    <div id="historyPicker" class="field surface" hidden>
+        <label for="historySelect">Completed sessions</label>
+        <select id="historySelect"></select>
+    </div>
+    <section id="sessionReview" class="surface" aria-labelledby="reviewHeading" hidden>
+        <h2 id="reviewHeading" tabindex="-1">Session summary</h2>
+        <dl class="session-stats">
+            <div><dt>Average</dt><dd id="reviewAverage"></dd></div>
+            <div><dt>Best round</dt><dd id="reviewBest"></dd></div>
+            <div><dt>Worst round</dt><dd id="reviewWorst"></dd></div>
+        </dl>
+        <h3>Round scores</h3>
+        <ol id="roundScores" class="round-scores"></ol>
+        <section id="roundReview" aria-labelledby="roundReviewHeading" hidden>
+            <h3 id="roundReviewHeading" tabindex="-1"></h3>
+            <p id="reviewStatus" class="notice" role="status" hidden></p>
+            <div id="reviewComparison" class="image-comparison">
+                <figure>
+                    <div class="review-selection">
+                        <img id="reviewOriginal" alt="Original image with your selection">
+                        <div id="reviewMask" aria-hidden="true"></div>
+                    </div>
+                    <figcaption>Your selection</figcaption>
+                </figure>
+                <figure>
+                    <img id="reviewHeatmap" alt="Grad-CAM overlay for this round">
+                    <figcaption id="reviewHeatmapCaption">Grad-CAM overlay</figcaption>
+                </figure>
+            </div>
+        </section>
+    </section>
+</section>

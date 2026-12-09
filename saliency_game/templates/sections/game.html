@@ -1,0 +1,61 @@
+<section id="guessPanel" role="tabpanel" aria-labelledby="guessTab">
+    <header class="game-heading">
+        <h1>Guess what <br>the AI sees.</h1>
+        <p>Mark the part of the image you think influenced the model's prediction. Then compare your guess with its heatmap.</p>
+    </header>
+    <form id="sessionForm" class="surface">
+        <div class="field">
+            <label for="sessionMode">Game mode</label>
+            <select id="sessionMode">
+                <option value="coco">Guess important areas for an object · COCO</option>
+                <option value="classic">Guess important areas for the whole image · ImageNet</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="sessionLength">Images per session</label>
+            <select id="sessionLength" name="length">
+                <option value="5">5 images</option>
+                <option value="10">10 images</option>
+                <option value="20">20 images</option>
+            </select>
+        </div>
+        <button id="startSessionButton" class="primary-button" type="submit">Start session</button>
+    </form>
+    <p id="sessionStartStatus" class="notice" role="status"></p>
+    <div class="round-status">
+        <p id="roundLabel"></p>
+        <div id="sessionProgress" aria-live="polite" hidden>
+            <label for="sessionMeter" id="sessionCompleted"></label>
+            <progress id="sessionMeter" value="0"></progress>
+            <span id="sessionAverage"></span>
+        </div>
+    </div>
+
+    <p id="guessInstructions">
+        Paint over the areas you believe are most important to the AI's prediction.
+    </p>
+
+    <div id="targetPicker" hidden>
+        <label for="targetClass">Model prediction to explain</label>
+        <select id="targetClass"></select>
+        <p id="targetPrompt"></p>
+    </div>
+    <div class="images surface" id="guessBoard" hidden>
+        <canvas id="imageCanvas" aria-label="Image for this round. Draw the area you think matters."></canvas>
+        <div class="guess-actions">
+            <div class="controls">
+                <button id="clearButton">Clear</button>
+                <button id="submitButton" class="primary-button">Submit guess</button>
+                <button id="nextButton" hidden>Next</button>
+            </div>
+            <p id="similarityScore" class="notice" role="status"></p>
+        </div>
+
+        <img id="imageHeatmap" alt="Grad-CAM overlay" hidden>
+
+        <section id="results" hidden>
+            <h2>Top 5 predictions</h2>
+            <div id="predictions" class="prediction-list"></div>
+        </section>
+    </div>
+</section>
