@@ -39,11 +39,4 @@ Open `http://127.0.0.1:5000/`
 
 Generated checkpoints and overlays are local data. The live quiz uses uploaded Storage objects. Completed session scores and selections are stored in the browser's IndexedDB.
 
-## Read one round from start to finish
-
-1. In `app.py`, follow `create_app()` to see which routes Flask registers.
-2. In `static/js/game.js`, read `startSession()` and `submitGuess()`. When `submitGuess()` calls `calculateScore()`, open `shared.js` to see the request sent to Flask.
-3. In `routes.py`, read `compare()`. Then follow `score_guess()` in `quiz.py` to the heatmap download in `storage.py` and back to `score_heatmap()` for the overlap calculation.
-4. For practice uploads, start with `analyze_image_upload()` in `uploads.py`. Read either classifier's `analyze()` method in `models.py` after you understand how the uploaded photo gets there.
-
 Flask receives HTTP requests. Supabase supplies saved predictions and files. Pillow opens and resizes images. NumPy handles the masks and heatmap arrays. PyTorch calculates gradients, and timm provides the architectures that match the pretrained weights. The browser uses its built-in Canvas and IndexedDB APIs for drawing and saved sessions.
