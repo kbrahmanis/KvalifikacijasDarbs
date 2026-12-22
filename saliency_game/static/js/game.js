@@ -5,10 +5,11 @@
  */
 
 import {
-    averageScore, calculateScore, displayPredictions, getCocoCatalog, getPredictions,
-    loadPhoto, originalImageUrl, overlayLabel, roundOverlayUrl, setPracticeImageRatio
+    averageScore, calculateScore, displayPredictions, formatPercent, getCocoCatalog, getPredictions,
+    loadPhoto, originalImageUrl, overlayLabel, predictionLabel, roundOverlayUrl, setPracticeImageRatio
 } from "./shared.js";
 import { createDrawing } from "./drawing.js";
+import { chooseLanguage, localize, localizeText } from "./language.js";
 
 // The ImageNet quiz expects precomputed rounds numbered from 1 through 50.
 const IMAGENET_IMAGE_COUNT = 50;
@@ -31,13 +32,15 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
     const board = document.getElementById("guessBoard");
     const label = document.getElementById("roundLabel");
     const instructions = document.getElementById("guessInstructions");
-    const defaultInstruction = instructions.textContent.trim();
+    const roundPredictions = document.getElementById("roundPredictions");
+    const predictionList = document.getElementById("roundPredictionList");
     const picker = document.getElementById("targetPicker");
     const classes = document.getElementById("targetClass");
     const prompt = document.getElementById("targetPrompt");
     const clear = document.getElementById("clearButton");
     const submit = document.getElementById("submitButton");
     const next = document.getElementById("nextButton");
+    const retry = document.getElementById("retryRoundButton");
     const overlay = document.getElementById("imageHeatmap");
     const message = document.getElementById("similarityScore");
     const results = document.getElementById("results");
@@ -73,7 +76,7 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
         // The allowed lengths match the three options in templates/sections/game.html.
         if (session || practice || start.disabled || ![5, 10, 20].includes(length)) return;
 
-        startStatus.textContent = "";
+        localizeText(startStatus, "");
         let catalog;
         let imageIds;
         if (mode === "coco") {
@@ -81,9 +84,16 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
             try {
                 catalog = await getCocoCatalog();
                 imageIds = Object.keys(catalog).map(Number);
-                if (length > imageIds.length) throw new Error("Too few COCO images for this session.");
+                if (length > imageIds.length) {
+                    localizeText(startStatus, () => chooseLanguage(
+                        "Šai sesijai nepietiek COCO attēlu.", "Too few COCO images for this session."
+                    ));
+                    return;
+                }
             } catch (error) {
-                startStatus.textContent = error.message || "Could not load COCO rounds.";
+                localizeText(startStatus, error.localizedMessage ?? (() => chooseLanguage(
+                    "Neizdevās ielādēt COCO kārtas.", "Could not load COCO rounds."
+                )));
                 return;
             } finally {
                 start.disabled = modePicker.disabled = lengthPicker.disabled = false;
@@ -114,17 +124,21 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
     function updateProgress() {
         const completed = session.rounds.length;
         const total = session.imageIds.length;
-        completedLabel.textContent = `${completed} of ${total} completed`;
+        localizeText(completedLabel, () => chooseLanguage(
+            `Pabeigtas kārtas · ${completed} no ${total}`, `${completed} of ${total} completed`
+        ));
         meter.max = total;
         meter.value = completed;
-        average.textContent = completed
-            ? `Running average · ${averageScore(session.rounds)}%`
-            : "Running average · —";
+        const score = completed ? averageScore(session.rounds) : null;
+        localizeText(average, () => {
+            const value = score === null ? "—" : formatPercent(score);
+            return chooseLanguage(`Vidējais vērtējums · ${value}`, `Running average · ${value}`);
+        });
     }
 
     /*
      * Reset the board and show the current practice photo or quiz image.
-     * For a COCO quiz, load the target dropdown and default to the top prediction.
+     * Show ImageNet predictions or the COCO target picker before enabling drawing.
      */
     async function renderRound() {
         const version = ++roundVersion;
@@ -134,10 +148,15 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
         if (practice) {
             const model = practice.model === "coco" ? "COCO" : "ImageNet";
             prepareRound({
-                roundLabel: `Practice round · ${model} · Your uploaded image`,
+                roundLabel: () => chooseLanguage(
+                    `Treniņa kārta · ${model} · Tavs attēls`, `Practice round · ${model} · Your uploaded image`
+                ),
                 target: practice.target,
-                returnLabel: session ? "Resume session" : "Back to sessions"
+                returnLabel: () => session
+                    ? chooseLanguage("Turpināt sesiju", "Resume session")
+                    : chooseLanguage("Atgriezties pie sesijām", "Back to sessions")
             });
+            if (practice.model !== "coco") showImageNetPredictions(practice.predictions);
             showImage(practice.photo);
             setGuessEnabled(true);
             return;
@@ -145,37 +164,51 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
         if (!session) return;
 
         const imageId = session.imageIds[session.index];
-        const predictions = session.catalog?.[imageId];
+        const cocoPredictions = session.catalog?.[imageId];
         // Read the first prediction only when a catalog entry exists.
         // Keep any target already selected for the round, such as when resuming after practice.
-        session.target ??= predictions?.[0];
+        session.target ??= cocoPredictions?.[0];
         updateProgress();
+        const number = session.index + 1;
+        const total = session.imageIds.length;
         prepareRound({
-            roundLabel: `Round ${session.index + 1} of ${session.imageIds.length}`,
-            predictions,
+            roundLabel: () => chooseLanguage(`${number}. kārta no ${total}`, `Round ${number} of ${total}`),
+            predictions: cocoPredictions,
             target: session.target
         });
+        localizeText(message, () => chooseLanguage("Ielādē kārtu…", "Loading round…"));
         try {
-            const photo = await loadPhoto(originalImageUrl(imageId));
-            // Ignore the decoded photo if the player switched rounds while it was loading.
+            const [photo, predictions] = await Promise.all([
+                loadPhoto(originalImageUrl(imageId)),
+                cocoPredictions ?? session.predictions ?? getPredictions(imageId)
+            ]);
+            // Ignore late responses if the player started a practice round while loading.
             if (version !== roundVersion) return;
+            if (session.mode === "classic") showImageNetPredictions(predictions);
             showImage(photo, session.pausedMask);
+            session.predictions = predictions;
             session.pausedMask = null;
+            localizeText(message, "");
             const result = session.rounds[session.index];
             setGuessEnabled(!result);
             if (result) showSessionResult(result);
         } catch {
-            if (version === roundVersion) message.textContent = "Could not load the image for this round.";
+            if (version !== roundVersion) return;
+            localizeText(message, () => chooseLanguage(
+                "Neizdevās ielādēt šīs kārtas attēlu vai prognozes.", "Could not load this round's image or predictions."
+            ));
+            retry.hidden = false;
         }
     }
 
     /*
      * Display the scored round using its saved target to build the overlay URL.
-     * Label the action Finish session on the final round and Next on the others.
+     * Let the player finish the session on the last round or advance to the next round.
      */
     function showSessionResult(result) {
         const last = session.rounds.length === session.imageIds.length;
-        showResult(result, roundOverlayUrl(result.imageId, result.target), last ? "Finish session" : "Next");
+        const nextLabel = () => last ? chooseLanguage("Pabeigt sesiju", "Finish session") : chooseLanguage("Tālāk", "Next");
+        showResult(result, roundOverlayUrl(result.imageId, result.target), nextLabel);
     }
 
     /*
@@ -199,9 +232,7 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
             const selection = drawing.exportMask();
             const score = await calculateScore(selection, imageId, target);
             if (version !== roundVersion) return;
-            // Use the COCO predictions already in memory. An ImageNet session fetches its predictions here.
-            const predictions = session.catalog?.[imageId] ?? await getPredictions(imageId);
-            if (version !== roundVersion) return;
+            const predictions = session.predictions;
             const result = { imageId, score, selection, predictions, target };
             session.rounds.push(result);
             updateProgress();
@@ -209,7 +240,9 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
         } catch (error) {
             if (version !== roundVersion) return;
             console.error("Submission failed:", error);
-            message.textContent = "Could not calculate similarity score.";
+            localizeText(message, () => chooseLanguage(
+                "Neizdevās aprēķināt līdzības vērtējumu.", "Could not calculate the similarity score."
+            ));
         } finally {
             if (version === roundVersion) {
                 next.disabled = false;
@@ -247,6 +280,7 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
         } else {
             session.index++;
             session.target = null;
+            session.predictions = null;
         }
         renderRound();
     }
@@ -271,8 +305,9 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
     function hideResult() {
         overlay.hidden = true;
         overlay.removeAttribute("src");
-        message.textContent = "";
+        localizeText(message, "");
         results.hidden = true;
+        localizeText(document.getElementById("predictions"), "");
     }
 
     /*
@@ -283,20 +318,39 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
         setGuessEnabled(false);
         canvas.hidden = true;
         board.hidden = true;
-        label.textContent = "";
+        localizeText(label, "");
+        localizeText(instructions, "");
         instructions.hidden = true;
+        roundPredictions.hidden = true;
+        localizeText(predictionList, "");
         picker.hidden = true;
         next.hidden = true;
         next.disabled = false;
+        retry.hidden = true;
         hideResult();
     }
 
     /*
-     * Update the instruction with the selected COCO category.
-     * Tell the player which prediction their drawing should explain.
+     * Name the prediction the player is trying to explain.
      */
-    function setPrompt(target) {
-        prompt.textContent = `Mark the area you think contributed most to the prediction “${target.category}”.`;
+    function guessPrompt(target, top = false) {
+        const label = predictionLabel(target);
+        const prediction = top ? chooseLanguage("pirmo prognozi", "the top prediction") : chooseLanguage("prognozi", "the prediction");
+        return chooseLanguage(
+            `Iekrāso apgabalus, kuri, tavuprāt, visvairāk ietekmēja ${prediction} „${label}”.`,
+            `Mark the area you think contributed most to ${prediction} “${label}”.`
+        );
+    }
+
+    /*
+     * Show the ranked predictions as a clue for an ImageNet guess.
+     * The top label is a prompt. ImageNet still uses its existing quiz map and score.
+     */
+    function showImageNetPredictions(predictions) {
+        if (!predictions.length) return;
+        displayPredictions(predictions, predictionList);
+        localizeText(instructions, () => guessPrompt(predictions[0], true));
+        roundPredictions.hidden = false;
     }
 
     /*
@@ -306,12 +360,15 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
     function prepareRound({ roundLabel, predictions, target, returnLabel }) {
         board.classList.toggle("practice-image-group", Boolean(returnLabel));
         board.hidden = false;
-        label.textContent = roundLabel;
+        localizeText(label, roundLabel);
         picker.hidden = !predictions;
         instructions.hidden = Boolean(predictions);
-        instructions.textContent = returnLabel && target
-            ? `Mark the area you think contributed most to the prediction “${target.category}”.`
-            : defaultInstruction;
+        localizeText(instructions, () => returnLabel && target
+            ? guessPrompt(target)
+            : chooseLanguage(
+                "Iekrāso apgabalus, kuri, tavuprāt, visvairāk ietekmēja modeļa prognozi.",
+                "Paint over the areas you believe were most important to the model's prediction."
+            ));
         if (predictions) {
             classes.replaceChildren();
             /*
@@ -321,13 +378,14 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
             predictions.forEach((prediction, index) => {
                 const option = document.createElement("option");
                 option.value = String(prediction.class_id);
-                option.textContent = index === 0
-                    ? `${prediction.category} (top prediction)`
-                    : prediction.category;
+                localizeText(option, () => {
+                    const label = predictionLabel(prediction);
+                    return index === 0 ? `${label} (${chooseLanguage("pirmā prognoze", "top prediction")})` : label;
+                });
                 classes.appendChild(option);
             });
             classes.value = String(target.class_id);
-            setPrompt(target);
+            localizeText(prompt, () => guessPrompt(target));
         }
         if (returnLabel) showNext(returnLabel);
     }
@@ -337,7 +395,7 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
      * Set its label to the action available in the current game state.
      */
     function showNext(text) {
-        next.textContent = text;
+        localizeText(next, text);
         next.hidden = false;
     }
 
@@ -370,14 +428,18 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
      * Update the next button label when this result belongs to a quiz session.
      */
     function showResult({ score, predictions, target }, overlayUrl, nextLabel) {
-        message.textContent = target
-            ? `Similarity for “${target.category}”: ${score}%`
-            : `Similarity score: ${score}%`;
+        localizeText(message, () => {
+            const caption = chooseLanguage("Līdzība siltumkartei", "Similarity to heatmap");
+            const category = target ? ` · ${predictionLabel(target)}` : "";
+            return `${caption}${category} · ${formatPercent(score)}`;
+        });
         overlay.src = overlayUrl;
-        overlay.alt = overlayLabel(target);
+        localize(overlay, () => { overlay.alt = overlayLabel(target); });
         overlay.hidden = false;
-        displayPredictions(predictions, document.getElementById("predictions"));
-        results.hidden = false;
+        if (roundPredictions.hidden) {
+            displayPredictions(predictions, document.getElementById("predictions"));
+            results.hidden = false;
+        }
         if (nextLabel) showNext(nextLabel);
     }
 
@@ -411,15 +473,17 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
         if (classes.disabled) return;
         drawing.clear();
         hideResult();
-        setPrompt(selectTarget(Number(classes.value)));
+        const target = selectTarget(Number(classes.value));
+        localizeText(prompt, () => guessPrompt(target));
     });
 
+    retry.addEventListener("click", renderRound);
     form.addEventListener("submit", startSession);
     /*
      * Clear the previous session-start message when the player changes mode.
      * Leave the new mode selected for the next Start session action.
      */
-    modePicker.addEventListener("change", () => { startStatus.textContent = ""; });
+    modePicker.addEventListener("change", () => localizeText(startStatus, ""));
     renderRound();
     return { startPractice };
 }

@@ -1,6 +1,6 @@
 /*
  * Define the shared colors, typography, controls, and responsive layout for the site.
- * templates/index.html loads this stylesheet first. The three tab stylesheets use its variables.
+ * templates/index.html loads this stylesheet first. The tab stylesheets use its variables.
  */
 
 :root {
@@ -28,6 +28,11 @@
  * This rule lets it override image and layout rules that separately set display.
  */
 [hidden] {
+    display: none !important;
+}
+
+html[lang="lv"] [data-language="en"],
+html[lang="en"] [data-language="lv"] {
     display: none !important;
 }
 
@@ -71,7 +76,8 @@ h3 {
 }
 
 .site-bar {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
@@ -97,8 +103,34 @@ h3 {
     place-items: center;
     height: 36px;
     width: 36px;
+    flex-shrink: 0;
     border-radius: 10px;
     background: var(--accent);
+}
+
+.language-switch {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+}
+
+.language-switch button {
+    min-width: 38px;
+    min-height: 36px;
+    padding: 4px 7px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    font-size: 0.875rem;
+}
+
+.language-switch button[aria-pressed="true"],
+.language-switch button[aria-pressed="true"]:hover {
+    background: var(--accent);
+    color: white;
 }
 
 .brand-mark::before,
@@ -284,10 +316,38 @@ select:disabled {
     .image-comparison {
         grid-template-columns: minmax(0, 1fr);
     }
+}
 
+@media (max-width: 920px) {
     .site-bar {
-        flex-wrap: wrap;
+        grid-template-columns: minmax(0, 1fr) auto;
         gap: 12px;
         padding-block: 14px;
+    }
+
+    .tabs {
+        grid-column: 1 / -1;
+        justify-self: start;
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .tabs button {
+        padding-inline: 8px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 400px) {
+    .wordmark {
+        gap: 8px;
+        font-size: 0.9375rem;
+        white-space: normal;
+    }
+
+    .tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
     }
 }

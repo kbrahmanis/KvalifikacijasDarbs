@@ -5,6 +5,7 @@
  */
 
 import { analyzeUpload, displayPredictions, loadPhoto, overlayLabel, setPracticeImageRatio } from "./shared.js";
+import { chooseLanguage, localize, localizeText, localizedError } from "./language.js";
 
 /*
  * Connect the upload form to the analysis endpoint and results panel.
@@ -13,6 +14,9 @@ import { analyzeUpload, displayPredictions, loadPhoto, overlayLabel, setPractice
 export function createUploads(onUploadReady) {
     const form = document.getElementById("uploadForm");
     const model = document.getElementById("uploadModel");
+    const file = document.getElementById("uploadFile");
+    const chooseFile = document.getElementById("chooseUploadFile");
+    const filename = document.getElementById("uploadFilename");
     const analyze = document.getElementById("analyzeButton");
     const status = document.getElementById("uploadStatus");
     const results = document.getElementById("uploadResults");
@@ -30,12 +34,13 @@ export function createUploads(onUploadReady) {
         setPracticeImageRatio(results, upload.photo);
         original.src = upload.original;
         overlay.src = upload.overlay;
-        overlay.alt = overlayLabel(upload.target);
-        caption.textContent = overlay.alt;
-        heading.textContent = upload.model === "coco" ? "COCO analysis results" : "ImageNet analysis results";
+        localize(overlay, () => { overlay.alt = overlayLabel(upload.target); });
+        localizeText(caption, () => overlayLabel(upload.target));
+        const modelName = upload.model === "coco" ? "COCO" : "ImageNet";
+        localizeText(heading, () => chooseLanguage(`${modelName} analīzes rezultāti`, `${modelName} analysis results`));
         displayPredictions(upload.predictions, predictions);
         results.hidden = false;
-        status.textContent = "Analysis complete.";
+        localizeText(status, () => chooseLanguage("Analīze pabeigta.", "Analysis complete."));
     }
 
     /*
@@ -45,33 +50,54 @@ export function createUploads(onUploadReady) {
     async function submit(event) {
         event.preventDefault();
         if (analyze.disabled) return;
+        if (!file.files.length) {
+            localizeText(status, () => chooseLanguage("Izvēlies augšupielādējamo attēlu.", "Choose an image to upload."));
+            chooseFile.focus();
+            return;
+        }
         // Read the form before disabling the model selector. A disabled field is omitted from FormData.
         const formData = new FormData(form);
-        analyze.disabled = model.disabled = true;
-        status.textContent = "Analyzing image…";
+        analyze.disabled = model.disabled = chooseFile.disabled = true;
+        localizeText(status, () => chooseLanguage("Analizē attēlu…", "Analyzing image…"));
 
         try {
             const result = await analyzeUpload(formData);
-            const photo = await loadPhoto(result.original);
+            const photo = await loadPhoto(result.original).catch(() => {
+                throw localizedError(() => chooseLanguage(
+                    "Neizdevās atvērt analizēto attēlu.", "Could not open the analyzed image."
+                ));
+            });
             // An uploaded COCO round uses the first prediction as its fixed target.
-            // An ImageNet practice round uses the general prompt.
-            // Its Grad-CAM map already explains the top class.
+            // game.js shows ImageNet's ranked predictions instead of a class picker.
             const target = result.model === "coco"
                 ? { ...result.predictions[0], map_version: result.map_version }
                 : null;
             results.hidden = true;
             original.removeAttribute("src");
             overlay.removeAttribute("src");
-            predictions.replaceChildren();
-            status.textContent = "Image ready. Submit your guess to see the results.";
+            localizeText(predictions, "");
+            localizeText(status, () => chooseLanguage(
+                "Attēls ir gatavs. Iesniedz minējumu, lai redzētu rezultātus.",
+                "Image ready. Submit your guess to see the results."
+            ));
             onUploadReady({ ...result, photo, target });
         } catch (error) {
-            status.textContent = error.message || "Could not analyze the image.";
+            localizeText(status, error.localizedMessage ?? (() => chooseLanguage(
+                "Neizdevās analizēt attēlu.", "Could not analyze the image."
+            )));
         } finally {
-            analyze.disabled = model.disabled = false;
+            analyze.disabled = model.disabled = chooseFile.disabled = false;
         }
     }
 
+    // Keep the visible file button in the selected language and use the native picker to select the file.
+    const selectedFilename = () => file.files[0]?.name ?? chooseLanguage("Fails nav izvēlēts", "No file selected");
+    chooseFile.addEventListener("click", () => file.click());
+    file.addEventListener("change", () => {
+        localizeText(status, "");
+        localizeText(filename, selectedFilename);
+    });
+    localizeText(filename, selectedFilename);
     form.addEventListener("submit", submit);
     return { showResults };
 }

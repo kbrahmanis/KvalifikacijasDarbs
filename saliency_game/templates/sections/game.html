@@ -4,28 +4,32 @@
     drawing.js paints on imageCanvas.
 #}
 
-<section id="guessPanel" role="tabpanel" aria-labelledby="guessTab">
+<section id="guessPanel" role="tabpanel" aria-labelledby="guessTab" hidden>
     <header class="game-heading">
-        <h1> Compare how AI <br> recognises objects.</h1>
-        <p>Mark the part of the image you think influenced the model's prediction. Then compare your guess with its heatmap.</p>
+        <h1>
+            <span data-language="lv">Uzmini, ko MI <br> pamanīja attēlā</span>
+            <span data-language="en">Guess what AI <br> noticed in the image</span>
+        </h1>
+        <p data-en="Mark the part of the image you think influenced the model's prediction. Then compare your guess with its heatmap.">
+            Iezīmē attēla daļas, kuras, tavuprāt, ietekmēja modeļa prognozi. Pēc tam salīdzini minējumu ar siltumkarti.</p>
     </header>
     <form id="sessionForm" class="surface">
         <div class="field">
-            <label for="sessionMode">Game mode</label>
+            <label for="sessionMode" data-en="Game mode">Spēles režīms</label>
             <select id="sessionMode">
-                <option value="coco">Guess how AI predicts an object in a picture · COCO</option>
-                <option value="classic">Guess which parts are important to categorize an image · ImageNet</option>
+                <option value="coco" data-en="COCO · Explain a chosen category">COCO · Izvēlētās kategorijas skaidrojums</option>
+                <option value="classic" data-en="ImageNet · Classify the whole image">ImageNet · Visa attēla klasifikācija</option>
             </select>
         </div>
         <div class="field">
-            <label for="sessionLength">Images per session</label>
+            <label for="sessionLength" data-en="Images per session">Attēlu skaits sesijā</label>
             <select id="sessionLength" name="length">
-                <option value="5">5 images</option>
-                <option value="10">10 images</option>
-                <option value="20">20 images</option>
+                <option value="5" data-en="5 images">5 attēli</option>
+                <option value="10" data-en="10 images">10 attēli</option>
+                <option value="20" data-en="20 images">20 attēli</option>
             </select>
         </div>
-        <button id="startSessionButton" class="primary-button" type="submit">Start session</button>
+        <button id="startSessionButton" class="primary-button" type="submit" data-en="Start session">Sākt sesiju</button>
     </form>
     <p id="sessionStartStatus" class="notice" role="status"></p>
     <div class="round-status">
@@ -37,36 +41,41 @@
         </div>
     </div>
 
-    <p id="guessInstructions">
-        Paint over the areas you believe are most important to the AI's prediction.
-    </p>
+    <p id="guessInstructions"></p>
+
+    <section id="roundPredictions" class="surface" aria-labelledby="roundPredictionsHeading" hidden>
+        <h2 id="roundPredictionsHeading" data-en="ImageNet predictions">ImageNet prognozes</h2>
+        <div id="roundPredictionList" class="prediction-list"></div>
+    </section>
 
     {#
         game.js fills the class selector for a COCO quiz round.
     #}
     <div id="targetPicker" hidden>
-        <label for="targetClass">Model prediction to explain</label>
+        <label for="targetClass" data-en="Model prediction to explain">Izvēlies, kuru prognozi skaidrot</label>
         <select id="targetClass"></select>
         <p id="targetPrompt"></p>
     </div>
     <div class="images surface" id="guessBoard" hidden>
-        <canvas id="imageCanvas" aria-label="Image for this round. Draw the area you think matters."></canvas>
+        <canvas id="imageCanvas" aria-label="Kārtas attēls. Iekrāso apgabalus, kas, tavuprāt, ir svarīgākie."
+            data-en-aria-label="Image for this round. Draw the area you think matters."></canvas>
         <div class="guess-actions">
             <div class="controls">
-                <button id="clearButton">Clear</button>
-                <button id="submitButton" class="primary-button">Submit guess</button>
-                <button id="nextButton" hidden>Next</button>
+                <button id="clearButton" data-en="Clear">Notīrīt</button>
+                <button id="submitButton" class="primary-button" data-en="Submit guess">Iesniegt minējumu</button>
+                <button id="nextButton" hidden></button>
             </div>
             <p id="similarityScore" class="notice" role="status"></p>
+            <button id="retryRoundButton" type="button" data-en="Retry round" hidden>Ielādēt vēlreiz</button>
         </div>
 
         {#
             The image begins hidden and receives its URL only when game.js reveals the result.
         #}
-        <img id="imageHeatmap" alt="Grad-CAM overlay" hidden>
+        <img id="imageHeatmap" alt="Grad-CAM siltumkarte" data-en-alt="Grad-CAM heatmap" hidden>
 
         <section id="results" hidden>
-            <h2>Top 5 predictions</h2>
+            <h2 data-en="Top 5 predictions">Piecas augstāk novērtētās prognozes</h2>
             <div id="predictions" class="prediction-list"></div>
         </section>
     </div>

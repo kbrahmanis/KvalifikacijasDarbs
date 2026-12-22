@@ -1,0 +1,115 @@
+{#
+    Introduce the game and explain each model's labels and heatmaps.
+    index.html includes this panel. about.js loads the category lists when opened.
+#}
+
+<section id="aboutPanel" role="tabpanel" aria-labelledby="aboutTab">
+    <header class="about-intro surface">
+        <h1 data-en="How does AI recognise an image?">Kā mākslīgais intelekts atpazīst attēlus?</h1>
+        <p data-en="AI image recognition is still an active area of research. When a model calls a photo a bicycle,
+            its answer alone tells you very little about what influenced it. Did it use the wheels, the frame,
+            or something in the background?">Attēlu atpazīšana ar mākslīgo intelektu (MI) joprojām ir aktīva pētniecības joma.
+            Ja modelis attēlā atpazīst velosipēdu, tā atbilde vien maz pasaka par to,
+            kas to ietekmēja. Vai tie bija riteņi, rāmis vai kaut kas fonā?</p>
+        <p data-en="Saliency Game lets you explore that question yourself. Look at a photo, guess which parts mattered to
+            the model, then reveal a heatmap. A heatmap uses colour to show which areas the explanation method
+            estimates contributed most to the prediction. Comparing them can help you spot clues you overlooked.">
+            Šajā spēlē vari to pārbaudīt. Aplūko attēlu, atzīmē apgabalus, kuri, tavuprāt,
+            modelim bija svarīgi, un pēc tam atver siltumkarti. Tā ar krāsām izceļ apgabalus,
+            kas, pēc skaidrošanas metodes aprēķiniem, visvairāk ietekmēja prognozi.
+            Salīdzinot abus, vari pamanīt arī tādas attēla detaļas, kuras sākumā palaidi garām.</p>
+        <button id="aboutPlayButton" class="primary-button" type="button" data-en="Go to the game">Doties uz spēli</button>
+    </header>
+
+    <section class="about-section" aria-labelledby="howToPlayHeading">
+        <h2 id="howToPlayHeading" data-en="How to play">Kā spēlēt</h2>
+        <p data-language="lv">Sadaļā <strong>Spēlēt</strong> izvēlies spēles režīmu un sāc sesiju ar 5, 10 vai 20 attēliem.</p>
+        <p data-language="en">In the <strong>Guess</strong> tab, choose a game mode and start a session of 5, 10, or 20 images.</p>
+        <div class="about-modes">
+            <section class="surface" aria-labelledby="imagenetGuideHeading">
+                <h3 id="imagenetGuideHeading" data-en="ImageNet · Classify the whole image">ImageNet · Visa attēla klasifikācija</h3>
+                <p data-en="ResNet-50 ranks labels for the whole photo, such as a particular dog breed or type of vehicle.">
+                    ResNet-50 sarindo attēlam atbilstošās kategorijas, piemēram, konkrētu suņu šķirni
+                    vai transportlīdzekļa veidu.</p>
+                <ol>
+                    <li data-en="Read the top five predictions above the photo. Use the highest-ranked label as your clue.">
+                        Izlasi piecas augstāk novērtētās prognozes virs attēla. Izmanto pirmo prognozi kā pavedienu.</li>
+                    <li>
+                        <span data-language="lv">Iekrāso apgabalus, kuri, tavuprāt, modelim palīdzēja izvēlēties šo kategoriju.
+                            Lai zīmētu no jauna, spied <strong>Notīrīt</strong>.</span>
+                        <span data-language="en">Paint over the regions you think helped the model choose that label.
+                            Select <strong>Clear</strong> to start your drawing again.</span>
+                    </li>
+                    <li>
+                        <span data-language="lv">Spied <strong>Iesniegt minējumu</strong>, lai atvērtu Grad-CAM siltumkarti
+                            un redzētu, cik precīzi tavs iezīmējums ar to sakrīt.</span>
+                        <span data-language="en">Select <strong>Submit guess</strong> to reveal the Grad-CAM heatmap and see
+                            how closely your selection matches it.</span>
+                    </li>
+                </ol>
+                <p class="about-note" data-en="The ImageNet heatmap can highlight regions that match other predicted
+                    categories, too. Grad-CAM is calculated for the top prediction, and a different object or
+                    part of the background can still help the model make that prediction.">
+                    ImageNet siltumkartē var būt izcelti arī apgabali, kuros redzami
+                    citu prognozēto kategoriju objekti. Grad-CAM aprēķina pirmajai prognozei,
+                    un to var ietekmēt arī cits objekts vai daļa fona.</p>
+            </section>
+            <section class="surface" aria-labelledby="cocoGuideHeading">
+                <h3 id="cocoGuideHeading" data-en="COCO · Explain a chosen object category">COCO · Izvēlētās kategorijas skaidrojums</h3>
+                <p data-en="TResNet-v2-L can predict several everyday categories in the same photo, such as a person, a cat, and a cup.">
+                    TResNet-v2-L vienā attēlā var atpazīt objektus no vairākām ikdienā sastopamām kategorijām,
+                    piemēram, cilvēku, kaķi un krūzi.</p>
+                <ol>
+                    <li data-en="Keep the top prediction or choose another label from the list.">
+                        Atstāj pirmo prognozi vai izvēlies citu kategoriju sarakstā.</li>
+                    <li>
+                        <span data-language="lv">Iekrāso apgabalus, kuri, tavuprāt, modelim palīdzēja atpazīt izvēlēto kategoriju.
+                            Lai zīmētu no jauna, spied <strong>Notīrīt</strong>. Mainot kategoriju, iezīmējums arī tiek notīrīts.</span>
+                        <span data-language="en">Paint over the regions you think helped the model recognise that category.
+                            Use <strong>Clear</strong> to redraw. Choosing a different category also clears your selection.</span>
+                    </li>
+                    <li>
+                        <span data-language="lv">Spied <strong>Iesniegt minējumu</strong>, lai atvērtu izvēlētās kategorijas
+                            izlīdzināto HiResCAM siltumkarti un redzētu līdzības vērtējumu.</span>
+                        <span data-language="en">Select <strong>Submit guess</strong> to reveal the smoothed HiResCAM heatmap
+                            for the category you chose and see your similarity score.</span>
+                    </li>
+                </ol>
+            </section>
+        </div>
+        <p data-language="lv">Abos režīmos līdzības vērtējums parāda, cik precīzi tavs iezīmējums sakrīt ar siltumkarti.
+            Spied <strong>Tālāk</strong>, lai pārietu pie nākamā attēla, un pēc pēdējās kārtas spied
+            <strong>Pabeigt sesiju</strong>. Sadaļā <strong>Rezultāti</strong> vari vēlreiz apskatīt vērtējumus
+            un salīdzināt savus iezīmējumus ar siltumkartēm. Sadaļā <strong>Augšupielādēt</strong> vari
+            izmēģināt abus modeļus ar savu attēlu.</p>
+        <p data-language="en">In either mode, your similarity score measures how closely your drawing matches the heatmap.
+            Use <strong>Next</strong> to advance and <strong>Finish session</strong> after the final round.
+            The <strong>Results</strong> tab lets you revisit your scores and compare past drawings with their heatmaps.
+            Use <strong>Upload image</strong> to practise with your own photo and either model.</p>
+    </section>
+
+    <section class="about-section surface" aria-labelledby="categoryHeading">
+        <h2 id="categoryHeading" data-en="What can the models recognise?">Ko modeļi var atpazīt?</h2>
+        <p data-language="lv">Katrs modelis ir apmācīts atpazīt noteiktu kategoriju kopu. Piemēram, glāzi ImageNet režīmā
+            modelis var atpazīt kā <strong>kausu</strong> vai <strong>alus glāzi</strong>, bet COCO režīmā
+            kā <strong>vīna glāzi</strong> vai <strong>krūzi</strong>. Arī tad, ja attēlā redzamā objekta
+            kategorijas sarakstā nav, modelis var ar augstu pārliecību norādīt kādu no zināmajām kategorijām.</p>
+        <p data-language="en">Each model has a fixed list of labels it learned during training. For example, a drinking glass
+            might appear as <strong>goblet</strong> or <strong>beer glass</strong> in ImageNet and as
+            <strong>wine glass</strong> or <strong>cup</strong> in COCO. When a photo contains something outside
+            the list, the model can still give a high score to a label it knows.</p>
+        <details class="category-list" data-model="imagenet" data-categories-url="{{ url_for('routes.imagenet_categories') }}">
+            <summary data-en="ImageNet categories (1,000)">ImageNet kategorijas (1 000)</summary>
+            <p class="notice" role="status"></p>
+            <ul class="category-items" aria-label="ImageNet kategoriju nosaukumi"
+                data-en-aria-label="ImageNet category names" tabindex="0" hidden></ul>
+            <p><a href="{{ imagenet_labels_url }}" data-en="View the source list on GitHub">Sākotnējais saraksts angļu valodā vietnē GitHub</a></p>
+        </details>
+        <details class="category-list" data-model="coco" data-categories-url="{{ url_for('static', filename='data/coco-categories.json') }}">
+            <summary data-en="COCO categories (80)">COCO kategorijas (80)</summary>
+            <p class="notice" role="status"></p>
+            <ul class="category-items" aria-label="COCO kategoriju nosaukumi"
+                data-en-aria-label="COCO category names" tabindex="0" hidden></ul>
+        </details>
+    </section>
+</section>

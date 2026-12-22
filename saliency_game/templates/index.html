@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 {#
     Main page template rendered by saliency_game/routes.py through index().
-    Load the four stylesheets and main.js, then include the three tab panels.
+    Load the stylesheets and main.js, then include the tab panels.
 #}
 
-<html lang="en">
+<html lang="lv">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="theme-color" content="#f5f4ed">
-    <title>Saliency Game</title>
+    <title data-en="Saliency Game">Attēlu atpazīšanas spēle</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/uploads.css') }}">
@@ -23,24 +24,34 @@
         <div class="site-bar">
             <div class="wordmark">
                 <span class="brand-mark" aria-hidden="true"></span>
-                <span>Saliency Game</span>
+                <span data-en="Saliency Game">Attēlu atpazīšanas spēle</span>
+            </div>
+            <div class="language-switch" role="group" aria-label="Valoda" data-en-aria-label="Language">
+                <button type="button" lang="lv" aria-label="Latviešu" data-set-language="lv"
+                    aria-pressed="true">LV</button>
+                <button type="button" lang="en" aria-label="English" data-set-language="en"
+                    aria-pressed="false">EN</button>
             </div>
             {#
                 main.js reads aria-controls to find the panel for each button.
-                Guess is selected in the initial markup and the other tabs become active through JavaScript.
+                About is selected in the initial markup and the other tabs become active through JavaScript.
             #}
-            <nav class="tabs" role="tablist" aria-label="Game sections">
-                <button type="button" id="guessTab" role="tab" aria-selected="true"
-                    aria-controls="guessPanel">Guess</button>
+            <nav class="tabs" role="tablist" aria-label="Spēles sadaļas" data-en-aria-label="Game sections">
+                <button type="button" id="aboutTab" role="tab" aria-selected="true"
+                    aria-controls="aboutPanel" data-en="About">Par spēli</button>
+                <button type="button" id="guessTab" role="tab" aria-selected="false"
+                    aria-controls="guessPanel" tabindex="-1" data-en="Guess">Spēlēt</button>
                 <button type="button" id="uploadTab" role="tab" aria-selected="false"
-                    aria-controls="uploadPanel" tabindex="-1">Upload image</button>
+                    aria-controls="uploadPanel" tabindex="-1" data-en="Upload image">Augšupielādēt</button>
                 <button type="button" id="resultsTab" role="tab" aria-selected="false"
-                    aria-controls="resultsPanel" tabindex="-1">Results</button>
+                    aria-controls="resultsPanel" tabindex="-1" data-en="Results">Rezultāti</button>
             </nav>
         </div>
     </header>
 
     <main class="site-main">
+        {% include "sections/about.html" %}
+
         {% include "sections/game.html" %}
 
         {% include "sections/results.html" %}
