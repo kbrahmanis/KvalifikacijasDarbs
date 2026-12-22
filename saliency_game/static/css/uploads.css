@@ -1,3 +1,9 @@
+/*
+ * Style the upload form and give practice photos consistent sizing across both tabs.
+ * templates/index.html loads this file. game.js and uploads.js mark practice sections,
+ * and shared.js supplies the original photo's width-to-height ratio.
+ */
+
 #uploadForm {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
@@ -28,6 +34,10 @@
     margin-top: 18px;
 }
 
+/*
+ * Use the group width to calculate two equal image columns with a gap between them.
+ * The cqw unit takes 1% of the width of the layout container.
+ */
 .practice-image-group {
     --practice-image-limit: 480px;
     --practice-image-gap: 18px;
@@ -40,6 +50,10 @@
     column-gap: var(--practice-image-gap);
 }
 
+/*
+ * Use the same width limits for the canvas, original, and overlay.
+ * Multiplying the height limit by the ratio also limits the height of portrait photos.
+ */
 .practice-image-group :is(#imageCanvas, #imageHeatmap, #uploadOriginal, #uploadOverlay) {
     width: min(100%, var(--practice-image-limit), var(--practice-column-width),
         calc(var(--practice-image-limit) * var(--practice-image-ratio)));

@@ -1,2 +1,4 @@
+# Git reads this file to normalize line endings for text files in the repository.
+
 # Auto detect text files and perform LF normalization
 * text=auto

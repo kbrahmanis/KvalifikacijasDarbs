@@ -1,8 +1,16 @@
+{#
+    Upload image tab markup for selecting a photo and model and viewing a completed analysis.
+    templates/index.html includes this section. uploads.js reads the form and fills the result elements.
+#}
+
 <section id="uploadPanel" role="tabpanel" aria-labelledby="uploadTab" hidden>
     <header class="page-heading">
         <h1>Try your own image</h1>
         <p>Choose a model and a photo to create a practice round.</p>
     </header>
+    {#
+        The name attributes become the multipart fields read by saliency_game/uploads.py.
+    #}
     <form id="uploadForm" class="surface">
         <div class="field">
             <label for="uploadModel">Model</label>
@@ -20,6 +28,9 @@
     </form>
     <p id="uploadStatus" class="notice" role="status"></p>
 
+    {#
+        uploads.js reveals this section after the practice guess is submitted.
+    #}
     <section id="uploadResults" class="surface practice-image-group" hidden>
         <h2 id="uploadResultsHeading">Analysis results</h2>
         <div class="image-comparison">
