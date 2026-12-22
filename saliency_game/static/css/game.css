@@ -1,3 +1,9 @@
+/*
+ * Style the Guess page, from the session form to the canvas and overlay.
+ * templates/index.html loads this stylesheet for sections/game.html. game.js controls
+ * the hidden attributes that some of these selectors read.
+ */
+
 .game-heading {
     position: relative;
     display: grid;
@@ -28,6 +34,9 @@
     font-size: clamp(1rem, 2.2vw, 1.125rem);
 }
 
+/*
+ * Shrink the welcome panel when game.js hides the session form during a round.
+ */
 #guessPanel:has(#sessionForm[hidden]) .game-heading {
     min-height: auto;
     padding: clamp(18px, 4vw, 34px);
@@ -107,6 +116,9 @@
     margin-top: 16px;
 }
 
+/*
+ * Use a full-width column for the canvas until game.js reveals the second image.
+ */
 .images:has(#imageHeatmap[hidden]) {
     grid-template-columns: minmax(0, 1fr);
 }
@@ -124,6 +136,9 @@
 
 #imageCanvas {
     cursor: crosshair;
+    /*
+     * Let touch strokes reach the canvas drawing handlers instead of scrolling the page here.
+     */
     touch-action: none;
 }
 
@@ -149,6 +164,10 @@
     font-weight: 650;
 }
 
+/*
+ * Put the revealed overlay beside the canvas on wide screens.
+ * At 650px and below the normal one-column order puts it after the controls.
+ */
 @media (min-width: 651px) {
     #imageHeatmap {
         grid-column: 2;

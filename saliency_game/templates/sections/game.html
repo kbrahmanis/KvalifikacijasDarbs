@@ -1,14 +1,20 @@
+{#
+    Guess tab markup for session setup, progress, drawing, and results.
+    templates/index.html includes this section. game.js controls the elements by ID and
+    drawing.js paints on imageCanvas.
+#}
+
 <section id="guessPanel" role="tabpanel" aria-labelledby="guessTab">
     <header class="game-heading">
-        <h1>Guess what <br>the AI sees.</h1>
+        <h1> Compare how AI <br> recognises objects.</h1>
         <p>Mark the part of the image you think influenced the model's prediction. Then compare your guess with its heatmap.</p>
     </header>
     <form id="sessionForm" class="surface">
         <div class="field">
             <label for="sessionMode">Game mode</label>
             <select id="sessionMode">
-                <option value="coco">Guess important areas for an object · COCO</option>
-                <option value="classic">Guess important areas for the whole image · ImageNet</option>
+                <option value="coco">Guess how AI predicts an object in a picture · COCO</option>
+                <option value="classic">Guess which parts are important to categorize an image · ImageNet</option>
             </select>
         </div>
         <div class="field">
@@ -35,6 +41,9 @@
         Paint over the areas you believe are most important to the AI's prediction.
     </p>
 
+    {#
+        game.js fills the class selector for a COCO quiz round.
+    #}
     <div id="targetPicker" hidden>
         <label for="targetClass">Model prediction to explain</label>
         <select id="targetClass"></select>
@@ -51,6 +60,9 @@
             <p id="similarityScore" class="notice" role="status"></p>
         </div>
 
+        {#
+            The image begins hidden and receives its URL only when game.js reveals the result.
+        #}
         <img id="imageHeatmap" alt="Grad-CAM overlay" hidden>
 
         <section id="results" hidden>

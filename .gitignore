@@ -1,3 +1,5 @@
+# Git reads these patterns to leave local environments, credentials, caches, and generated model files out of new commits.
+
 __pycache__/
 *.py[cod]
 /venv/

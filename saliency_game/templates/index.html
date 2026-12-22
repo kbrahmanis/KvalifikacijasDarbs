@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+{#
+    Main page template rendered by saliency_game/routes.py through index().
+    Load the four stylesheets and main.js, then include the three tab panels.
+#}
+
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -20,6 +25,10 @@
                 <span class="brand-mark" aria-hidden="true"></span>
                 <span>Saliency Game</span>
             </div>
+            {#
+                main.js reads aria-controls to find the panel for each button.
+                Guess is selected in the initial markup and the other tabs become active through JavaScript.
+            #}
             <nav class="tabs" role="tablist" aria-label="Game sections">
                 <button type="button" id="guessTab" role="tab" aria-selected="true"
                     aria-controls="guessPanel">Guess</button>

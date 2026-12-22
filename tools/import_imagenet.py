@@ -1,9 +1,15 @@
+# Register ImageNet predictions and uploaded file paths in the Supabase images table.
+# Run this script from the command line after generating the manifest with generate_imagenet.py
+# and uploading the files. saliency_game/storage.py reads the resulting rows.
+
 import json
 
-from saliency_game.config import PROJECT_ROOT
-from saliency_game.storage import get_supabase
+from saliency_game import PROJECT_ROOT
+from saliency_game.storage import upsert_images
 
 
+# Read the ImageNet predictions manifest and build one record per image.
+# Insert new records or update existing rows using the unique name column.
 def main():
     manifest = PROJECT_ROOT / "resnet_output" / "predictions.json"
     predictions = json.loads(manifest.read_text(encoding="utf-8"))
@@ -18,12 +24,8 @@ def main():
             "predictions": image_predictions
         })
 
-    response = (
-        get_supabase().table("images").upsert(
-            records, on_conflict="name", default_to_null=False
-        ).execute()
-    )
-    print(f"Successfully saved {len(response.data)} records.")
+    rows = upsert_images(records)
+    print(f"Successfully saved {len(rows)} records.")
 
 
 if __name__ == "__main__":

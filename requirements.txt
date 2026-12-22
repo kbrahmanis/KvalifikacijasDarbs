@@ -1,10 +1,10 @@
+# Runtime and offline-tool Python dependencies.
+# Install this list with pip before running app.py or the scripts in tools/.
+
 Flask>=3.1,<4
-matplotlib
 numpy
 Pillow
 python-dotenv
-requests
 supabase>=2,<3
 timm>=1,<2
 torch
-torchvision

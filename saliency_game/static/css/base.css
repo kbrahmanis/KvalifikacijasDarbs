@@ -1,3 +1,8 @@
+/*
+ * Define the shared colors, typography, controls, and responsive layout for the site.
+ * templates/index.html loads this stylesheet first. The three tab stylesheets use its variables.
+ */
+
 :root {
     color-scheme: light;
     --background: #f5f4ed;
@@ -18,6 +23,10 @@
     box-sizing: border-box;
 }
 
+/*
+ * JavaScript uses the hidden attribute to switch panels and results.
+ * This rule lets it override image and layout rules that separately set display.
+ */
 [hidden] {
     display: none !important;
 }
@@ -252,6 +261,10 @@ select:disabled {
     font-size: 0.9rem;
 }
 
+/*
+ * Create as many columns as fit. The nested min() lets a column
+ * shrink below 172px on a narrow screen.
+ */
 .prediction-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));

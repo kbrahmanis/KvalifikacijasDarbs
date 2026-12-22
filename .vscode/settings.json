@@ -1,3 +1,5 @@
+// VS Code reads these workspace settings to choose Conda for Python environments and packages.
+
 {
     "python-envs.defaultEnvManager": "ms-python.python:conda",
     "python-envs.defaultPackageManager": "ms-python.python:conda"

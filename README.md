@@ -1,3 +1,8 @@
+<!--
+    Guide for running and navigating the saliency game project.
+    Start here to find app.py, the Flask and browser files, and the offline tools.
+-->
+
 # Saliency game
 
 A Flask game where players mark the regions they think contributed to an image classification. ImageNet rounds use ResNet-50 with Grad-CAM. COCO rounds use TResNet-v2-L with smoothed HiResCAM. Players can also upload a photo for a practice round.
@@ -19,13 +24,24 @@ Open `http://127.0.0.1:5000/`
 | Location | Responsibility |
 |---|---|
 | `app.py` | Flask entry point |
-| `saliency_game/routes/` | Page, asset, quiz, and upload endpoints |
-| `saliency_game/services/` | Quiz scoring, COCO Storage lookup, and upload analysis |
-| `saliency_game/models/` | Model inference and heatmap rendering |
+| `saliency_game/__init__.py` | Flask setup and route registration |
+| `saliency_game/routes.py` | The home page, stored images, predictions, and quiz score endpoints |
+| `saliency_game/storage.py` | Supabase queries, file downloads, and metadata imports |
+| `saliency_game/quiz.py` | Decoding saved heatmaps and calculating the Dice score |
+| `saliency_game/uploads.py` | Validating photos, choosing a model, and returning a practice round |
+| `saliency_game/models.py` | ImageNet, COCO, and heatmap rendering |
 | `saliency_game/templates/sections/` | Guess, Results, and Upload tab markup |
-| `saliency_game/static/js/` | Browser modules for drawing, quiz rounds, saved results, and uploads |
+| `saliency_game/static/js/` | `main.js` starts the browser code. `game.js`, `drawing.js`, `uploads.js`, and `history.js` handle the main features. |
 | `saliency_game/static/css/` | Shared and tab-specific styles |
 | `tools/` | Offline downloads, map generation, database imports, and diagnostics |
-| `supabase/migrations/` | Database schema migrations |
 
 Generated checkpoints and overlays are local data. The live quiz uses uploaded Storage objects. Completed session scores and selections are stored in the browser's IndexedDB.
+
+## Read one round from start to finish
+
+1. In `app.py`, follow `create_app()` to see which routes Flask registers.
+2. In `static/js/game.js`, read `startSession()` and `submitGuess()`. When `submitGuess()` calls `calculateScore()`, open `shared.js` to see the request sent to Flask.
+3. In `routes.py`, read `compare()`. Then follow `score_guess()` in `quiz.py` to the heatmap download in `storage.py` and back to `score_heatmap()` for the overlap calculation.
+4. For practice uploads, start with `analyze_image_upload()` in `uploads.py`. Read either classifier's `analyze()` method in `models.py` after you understand how the uploaded photo gets there.
+
+Flask receives HTTP requests. Supabase supplies saved predictions and files. Pillow opens and resizes images. NumPy handles the masks and heatmap arrays. PyTorch calculates gradients, and timm provides the architectures that match the pretrained weights. The browser uses its built-in Canvas and IndexedDB APIs for drawing and saved sessions.

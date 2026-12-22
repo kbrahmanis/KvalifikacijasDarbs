@@ -1,3 +1,8 @@
+/*
+ * Style completed-session scores and the original-versus-model comparison.
+ * templates/index.html loads this file. history.js supplies the selected round and its saved mask.
+ */
+
 #historyPicker,
 #historyStatus {
     margin-bottom: 18px;
@@ -80,6 +85,10 @@
     position: relative;
 }
 
+/*
+ * Cover the original with red and use the saved PNG's brightness to reveal selected pixels.
+ * Stretch that mask to match the original photo at its current display size.
+ */
 #reviewMask {
     position: absolute;
     inset: 0;
