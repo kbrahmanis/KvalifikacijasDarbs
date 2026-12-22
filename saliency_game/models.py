@@ -4,9 +4,6 @@ uploads.py uses the classifiers for practice rounds. The generators in tools/
 use them to build the precomputed quiz files.
 """
 
-import json
-from urllib.request import urlopen
-
 import numpy as np
 import timm
 import torch
@@ -14,12 +11,10 @@ from PIL import Image
 from timm.layers.ml_decoder import MLDecoder
 from timm.models.tresnet import checkpoint_filter_fn
 
+from .labels import get_imagenet_labels
+
 # Use a CUDA GPU if PyTorch detects one. The same models also run on the CPU.
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-LABELS_URL = (
-    "https://raw.githubusercontent.com/anishathalye/"
-    "imagenet-simple-labels/master/imagenet-simple-labels.json"
-)
 TOP_PREDICTIONS = 5
 MAX_OVERLAY_OPACITY = 0.65
 HEATMAP_EPSILON = 1e-8
@@ -100,8 +95,7 @@ class ImageNetClassifier:
         Load ImageNet labels in the same order as the model's output scores.
         """
         self.model = timm.create_model("resnet50", pretrained=True).eval().to(DEVICE)
-        with urlopen(LABELS_URL, timeout=30) as response:
-            self.labels = json.load(response)
+        self.labels = get_imagenet_labels()
 
     @torch.enable_grad()
     def analyze(self, image):

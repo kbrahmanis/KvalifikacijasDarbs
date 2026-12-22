@@ -13,6 +13,7 @@ from flask import Blueprint, Request, current_app, jsonify, request
 from PIL import Image, ImageOps
 
 from .quiz import COCO_MAP_VERSION, SALIENCY_THRESHOLD
+from .responses import api_error
 
 uploads = Blueprint("uploads", __name__)
 UPLOAD_PATH = "/api/analyze-image"
@@ -113,7 +114,11 @@ def oversized_upload(_error):
 
     The browser can display this message using the same code as other errors.
     """
-    return jsonify({"error": "Upload exceeds the request size limit."}), 413
+    return api_error(
+        "Augšupielāde pārsniedz atļauto izmēru.",
+        "Upload exceeds the request size limit.",
+        413,
+    )
 
 
 @uploads.post(UPLOAD_PATH)
@@ -126,23 +131,39 @@ def analyze_image_upload():
     request.max_content_length = UPLOAD_MAX_BYTES
     upload = request.files.get("image")
     if upload is None:
-        return jsonify({"error": "Choose an image to upload."}), 400
+        return api_error("Izvēlies augšupielādējamo attēlu.", "Choose an image to upload.", 400)
     model = request.form.get("model", "resnet")
     if model not in ("resnet", "coco"):
-        return jsonify({"error": "Choose ImageNet or COCO."}), 400
+        return api_error("Izvēlies ImageNet vai COCO modeli.", "Choose the ImageNet or COCO model.", 400)
 
     try:
         with Image.open(upload.stream) as source:
             if source.format not in ("JPEG", "PNG"):
-                return jsonify({"error": "Upload a JPEG or PNG image."}), 415
+                return api_error(
+                    "Augšupielādē attēlu JPEG vai PNG formātā.",
+                    "Upload a JPEG or PNG image.",
+                    415,
+                )
             if source.width * source.height > UPLOAD_MAX_PIXELS:
-                return jsonify({"error": "Image exceeds 12 megapixels."}), 413
+                return api_error(
+                    "Attēla izšķirtspēja pārsniedz 12 megapikseļus.",
+                    "The image exceeds 12 megapixels.",
+                    413,
+                )
 
             image = prepare_upload_image(source)
     except Image.DecompressionBombError:
-        return jsonify({"error": "Image exceeds 12 megapixels."}), 413
+        return api_error(
+            "Attēla izšķirtspēja pārsniedz 12 megapikseļus.",
+            "The image exceeds 12 megapixels.",
+            413,
+        )
     except (OSError, ValueError, SyntaxError):
-        return jsonify({"error": "Could not read the uploaded image."}), 400
+        return api_error(
+            "Neizdevās nolasīt augšupielādēto attēlu.",
+            "Could not read the uploaded image.",
+            400,
+        )
 
     try:
         analyzer = current_app.extensions["upload_analyzer"]
@@ -159,7 +180,11 @@ def analyze_image_upload():
         })
     except FileNotFoundError:
         current_app.logger.exception("Model files unavailable for image analysis")
-        return jsonify({"error": "The selected model's weights are unavailable."}), 503
+        return api_error(
+            "Izvēlētā modeļa apmācītie parametri pašlaik nav pieejami.",
+            "The selected model's weights are currently unavailable.",
+            503,
+        )
     except Exception:
         current_app.logger.exception("Uploaded image analysis failed")
-        return jsonify({"error": "Could not analyze the image."}), 500
+        return api_error("Neizdevās analizēt attēlu.", "Could not analyze the image.", 500)

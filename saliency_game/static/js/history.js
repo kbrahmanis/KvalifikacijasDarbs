@@ -4,7 +4,10 @@
  * shared.js to find original photos and the heatmap for each round's saved target.
  */
 
-import { averageScore, originalImageUrl, overlayLabel, roundOverlayUrl } from "./shared.js";
+import {
+    averageScore, formatPercent, originalImageUrl, overlayLabel, predictionLabel, roundOverlayUrl
+} from "./shared.js";
+import { chooseLanguage, languageLocale, localize, localizeText } from "./language.js";
 
 /*
  * Start loading browser history and connect the saved-session picker.
@@ -43,9 +46,12 @@ export function createHistory(onSessionLogged) {
     function updatePicker() {
         picker.hidden = sessions.length === 0;
         status.hidden = sessions.length > 0 && !storageError;
-        status.textContent = sessions.length
-            ? "Browser storage is unavailable. Some sessions may only be available on this page."
-            : "No sessions have been logged yet.";
+        localizeText(status, () => storageError
+            ? chooseLanguage(
+                "Pārlūka krātuve nav pieejama. Dažas sesijas var būt pieejamas tikai līdz lapas aizvēršanai.",
+                "Browser storage is unavailable. Some sessions may only be available on this page."
+            )
+            : chooseLanguage("Vēl nav saglabāta neviena sesija.", "No sessions have been logged yet."));
         select.replaceChildren();
         /*
          * Create one option from the fields stored for each finished session.
@@ -53,10 +59,13 @@ export function createHistory(onSessionLogged) {
          */
         sessions.forEach(({ finishedAt, mode, rounds }, index) => {
             const option = document.createElement("option");
-            const date = new Date(finishedAt).toLocaleString();
             const model = mode === "coco" ? "COCO" : "ImageNet";
             option.value = String(index);
-            option.textContent = `${date} · ${model} · ${rounds.length} images · ${averageScore(rounds)}%`;
+            localizeText(option, () => {
+                const date = new Date(finishedAt).toLocaleString(languageLocale());
+                const count = chooseLanguage(`${rounds.length} attēli`, `${rounds.length} images`);
+                return `${date} · ${model} · ${count} · ${formatPercent(averageScore(rounds))}`;
+            });
             select.appendChild(option);
         });
         if (selectedSession) select.value = String(sessions.indexOf(selectedSession));
@@ -139,11 +148,15 @@ function showSessionReview(completedRounds) {
         button.type = "button";
         button.setAttribute("aria-controls", "roundReview");
         button.setAttribute("aria-pressed", "false");
-        button.setAttribute("aria-label", `Review round ${index + 1}, image ${round.imageId}, ${round.score.toFixed(2)} percent`);
-        imageLabel.textContent = round.target
-            ? `Image ${round.imageId} · ${round.target.category}`
-            : `Image ${round.imageId}`;
-        scoreLabel.textContent = `${round.score.toFixed(2)}%`;
+        localize(button, () => {
+            const score = formatPercent(round.score);
+            button.setAttribute("aria-label", chooseLanguage(
+                `Apskatīt ${index + 1}. kārtu, attēls Nr. ${round.imageId}, līdzība ${score}`,
+                `Review round ${index + 1}, image ${round.imageId}, similarity ${score}`
+            ));
+        });
+        localizeText(imageLabel, () => reviewImageLabel(round));
+        localizeText(scoreLabel, () => formatPercent(round.score));
         button.append(imageLabel, scoreLabel);
         /*
          * Open this specific round when its review button is clicked.
@@ -154,11 +167,23 @@ function showSessionReview(completedRounds) {
         roundScores.appendChild(row);
     });
 
-    document.getElementById("reviewAverage").textContent = `${averageScore(completedRounds)}%`;
-    document.getElementById("reviewBest").textContent =
-        `Round ${bestIndex + 1} · ${completedRounds[bestIndex].score.toFixed(2)}%`;
-    document.getElementById("reviewWorst").textContent =
-        `Round ${worstIndex + 1} · ${completedRounds[worstIndex].score.toFixed(2)}%`;
+    localizeText(document.getElementById("reviewAverage"), () => formatPercent(averageScore(completedRounds)));
+    localizeText(document.getElementById("reviewBest"), () =>
+        `${roundLabel(bestIndex)} · ${formatPercent(completedRounds[bestIndex].score)}`);
+    localizeText(document.getElementById("reviewWorst"), () =>
+        `${roundLabel(worstIndex)} · ${formatPercent(completedRounds[worstIndex].score)}`);
+}
+
+/*
+ * Describe a round using the image number and the chosen category, when available.
+ */
+function reviewImageLabel(round) {
+    const image = chooseLanguage(`Attēls Nr. ${round.imageId}`, `Image ${round.imageId}`);
+    return round.target ? `${image} · ${predictionLabel(round.target)}` : image;
+}
+
+function roundLabel(index) {
+    return chooseLanguage(`${index + 1}. kārta`, `Round ${index + 1}`);
 }
 
 /*
@@ -175,14 +200,14 @@ async function openRoundReview(round, index, button) {
     roundReview.hidden = false;
     reviewComparison.hidden = true;
     reviewStatus.hidden = false;
-    reviewStatus.textContent = "Loading round images…";
-    roundReviewHeading.textContent =
-        `Round ${index + 1} · Image ${round.imageId}${round.target ? ` · ${round.target.category}` : ""} · ${round.score.toFixed(2)}%`;
+    localizeText(reviewStatus, () => chooseLanguage("Ielādē kārtas attēlus…", "Loading round images…"));
+    localizeText(roundReviewHeading, () =>
+        `${roundLabel(index)} · ${reviewImageLabel(round)} · ${formatPercent(round.score)}`);
     roundReviewHeading.focus();
     reviewOriginal.src = originalImageUrl(round.imageId);
     reviewHeatmap.src = roundOverlayUrl(round.imageId, round.target);
-    reviewHeatmap.alt = overlayLabel(round.target);
-    reviewHeatmapCaption.textContent = reviewHeatmap.alt;
+    localize(reviewHeatmap, () => { reviewHeatmap.alt = overlayLabel(round.target); });
+    localizeText(reviewHeatmapCaption, () => overlayLabel(round.target));
     // Use the saved black-and-white PNG as a CSS mask for the red selection layer.
     reviewMask.style.maskImage = `url("${round.selection}")`;
 
@@ -194,7 +219,10 @@ async function openRoundReview(round, index, button) {
         reviewStatus.hidden = true;
     } catch {
         if (requestId !== reviewRequest) return;
-        reviewStatus.textContent = "Could not load the round images. Select the round to try again.";
+        localizeText(reviewStatus, () => chooseLanguage(
+            "Neizdevās ielādēt kārtas attēlus. Izvēlies kārtu vēlreiz.",
+            "Could not load the round images. Select the round to try again."
+        ));
     }
 }
 

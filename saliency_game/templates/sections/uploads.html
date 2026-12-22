@@ -5,26 +5,31 @@
 
 <section id="uploadPanel" role="tabpanel" aria-labelledby="uploadTab" hidden>
     <header class="page-heading">
-        <h1>Try your own image</h1>
-        <p>Choose a model and a photo to create a practice round.</p>
+        <h1 data-en="Try your own image">Izmēģini ar savu attēlu</h1>
+        <p data-en="Choose a model and a photo to create a practice round.">
+            Izvēlies modeli un augšupielādē attēlu, lai sāktu treniņa kārtu.</p>
     </header>
     {#
         The name attributes become the multipart fields read by saliency_game/uploads.py.
     #}
     <form id="uploadForm" class="surface">
         <div class="field">
-            <label for="uploadModel">Model</label>
+            <label for="uploadModel" data-en="Model">Modelis</label>
             <select id="uploadModel" name="model">
                 <option value="resnet">ResNet-50 · ImageNet</option>
                 <option value="coco">TResNet-v2-L · COCO</option>
             </select>
         </div>
-        <div class="field">
-            <label for="uploadFile">Choose a JPEG or PNG</label>
-            <input id="uploadFile" name="image" type="file"
-                accept="image/jpeg,image/png" required>
+        <div class="field" role="group" aria-labelledby="uploadFileHeading">
+            <label id="uploadFileHeading" for="chooseUploadFile" data-en="JPEG or PNG image">Attēls JPEG vai PNG formātā</label>
+            <input id="uploadFile" name="image" type="file" accept="image/jpeg,image/png" hidden>
+            <div class="upload-file-picker">
+                <button id="chooseUploadFile" type="button" aria-describedby="uploadFilename"
+                    data-en="Choose file">Izvēlēties failu</button>
+                <span id="uploadFilename" role="status"></span>
+            </div>
         </div>
-        <button id="analyzeButton" class="primary-button" type="submit">Analyze image</button>
+        <button id="analyzeButton" class="primary-button" type="submit" data-en="Analyze image">Analizēt attēlu</button>
     </form>
     <p id="uploadStatus" class="notice" role="status"></p>
 
@@ -32,18 +37,19 @@
         uploads.js reveals this section after the practice guess is submitted.
     #}
     <section id="uploadResults" class="surface practice-image-group" hidden>
-        <h2 id="uploadResultsHeading">Analysis results</h2>
+        <h2 id="uploadResultsHeading" data-en="Analysis results">Analīzes rezultāti</h2>
         <div class="image-comparison">
             <figure>
-                <img id="uploadOriginal" alt="Original uploaded image">
-                <figcaption>Original image</figcaption>
+                <img id="uploadOriginal" alt="Augšupielādētais attēls" data-en-alt="Original uploaded image">
+                <figcaption data-en="Original image">Sākotnējais attēls</figcaption>
             </figure>
             <figure>
-                <img id="uploadOverlay" alt="Grad-CAM overlay of the uploaded image">
-                <figcaption id="uploadOverlayCaption">Grad-CAM overlay</figcaption>
+                <img id="uploadOverlay" alt="Augšupielādētā attēla Grad-CAM siltumkarte"
+                    data-en-alt="Grad-CAM heatmap of the uploaded image">
+                <figcaption id="uploadOverlayCaption" data-en="Grad-CAM heatmap">Grad-CAM siltumkarte</figcaption>
             </figure>
         </div>
-        <h3>Top 5 predictions</h3>
+        <h3 data-en="Top 5 predictions">Piecas augstāk novērtētās prognozes</h3>
         <div id="uploadPredictions" class="prediction-list"></div>
     </section>
 </section>

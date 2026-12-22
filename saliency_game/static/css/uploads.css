@@ -11,23 +11,17 @@
     gap: 16px;
 }
 
-#uploadFile {
-    overflow: hidden;
-    padding: 4px 10px 4px 4px;
+.upload-file-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     color: var(--muted);
 }
 
-#uploadFile::file-selector-button {
-    min-height: 36px;
-    margin-right: 10px;
-    padding: 4px 10px;
-    border: 0;
-    border-radius: 6px;
-    background: var(--tint);
-    color: var(--accent);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
+#uploadFilename {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 #uploadResults {
