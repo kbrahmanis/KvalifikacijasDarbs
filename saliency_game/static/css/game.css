@@ -108,6 +108,22 @@
     grid-column: 1 / -1;
 }
 
+#roundPredictions {
+    margin-top: 12px;
+    padding: 14px 18px;
+}
+
+#roundPredictionList p:first-child {
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+    font-weight: 650;
+}
+
+#retryRoundButton {
+    display: block;
+    margin: 10px auto 0;
+}
+
 .images {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

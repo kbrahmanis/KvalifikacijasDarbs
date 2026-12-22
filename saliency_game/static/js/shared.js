@@ -1,21 +1,60 @@
 /*
  * Provide common API requests, image URLs, and display helpers for the browser.
- * game.js, history.js, and uploads.js import the parts they share.
+ * about.js, game.js, history.js, and uploads.js import the parts they share.
  */
+
+import { cocoCategories, imagenetCategories } from "../data/categories-lv.js";
+import { chooseLanguage, languageLocale, localize, localizedError } from "./language.js";
+
+const percentOptions = {
+    style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2
+};
+const percentFormats = {
+    "lv-LV": new Intl.NumberFormat("lv-LV", percentOptions),
+    "en-GB": new Intl.NumberFormat("en-GB", percentOptions)
+};
+
+/*
+ * Translate a model's category for display. Show the original label if a new
+ * category has not been added to the translation table yet.
+ */
+export function categoryLabel(category, model) {
+    const categories = model === "coco" ? cocoCategories : imagenetCategories;
+    const latvian = Object.hasOwn(categories, category) ? categories[category] : category;
+    return chooseLanguage(latvian, category);
+}
+
+/*
+ * COCO predictions carry a class ID. ImageNet predictions carry only a name and a score.
+ * The display name is separate from the category stored with the prediction.
+ */
+export function predictionLabel(prediction) {
+    const model = prediction.class_id == null ? "imagenet" : "coco";
+    return categoryLabel(prediction.category, model);
+}
+
+/*
+ * Format a score already expressed on a 0–100 scale for the current language.
+ */
+export function formatPercent(score) {
+    return percentFormats[languageLocale()].format(score / 100);
+}
 
 /*
  * Fetch a URL and return its parsed JSON response.
  * Turn a failed request into an error with the server message or the supplied fallback.
  */
 async function requestJson(url, options, fallback) {
-    const response = await fetch(url, options);
+    const response = await fetch(url, options).catch(() => {
+        throw localizedError(fallback);
+    });
     /*
      * Use a null value if the body cannot be parsed as JSON.
      * The following check then uses the caller's fallback when no server error message is available.
      */
     const data = await response.json().catch(() => null);
     if (!response.ok || data === null) {
-        throw new Error(data?.error || fallback);
+        throw localizedError(() => chooseLanguage(data?.error, data?.error_en) || fallback());
     }
     return data;
 }
@@ -33,15 +72,25 @@ export function originalImageUrl(imageId) {
  * The game uses that catalog to choose images and populate each class dropdown.
  */
 export function getCocoCatalog() {
-    return requestJson("/api/coco/predictions", undefined, "Could not load COCO rounds.");
+    return requestJson("/api/coco/predictions", undefined,
+        () => chooseLanguage("Neizdevās ielādēt COCO kārtas.", "Could not load COCO rounds."));
 }
 
 /*
  * Request the saved ImageNet predictions for one quiz image.
- * The game displays them after the guess has been scored.
+ * The game displays them before the player draws a guess.
  */
 export function getPredictions(imageId) {
-    return requestJson(`/api/predictions/image_${imageId}.jpg`, undefined, "Failed to load predictions.");
+    return requestJson(`/api/predictions/image_${imageId}.jpg`, undefined,
+        () => chooseLanguage("Neizdevās ielādēt prognozes.", "Could not load predictions."));
+}
+
+/*
+ * Request a model's category list for the About tab.
+ */
+export function getCategories(url) {
+    return requestJson(url, undefined,
+        () => chooseLanguage("Neizdevās ielādēt kategoriju sarakstu.", "Could not load the category list."));
 }
 
 /*
@@ -59,7 +108,7 @@ export async function calculateScore(mask, id, target) {
             class_id: target?.class_id,
             map_version: target?.map_version
         })
-    }, "Comparison failed.");
+    }, () => chooseLanguage("Neizdevās salīdzināt iezīmējumu ar siltumkarti.", "Could not compare the selection with the heatmap."));
     return result.score;
 }
 
@@ -71,7 +120,7 @@ export function analyzeUpload(formData) {
     return requestJson("/api/analyze-image", {
         method: "POST",
         body: formData
-    }, "Could not analyze the image.");
+    }, () => chooseLanguage("Neizdevās analizēt attēlu.", "Could not analyze the image."));
 }
 
 /*
@@ -90,18 +139,14 @@ export async function loadPhoto(url) {
  * Set textContent so labels are displayed as text for each row.
  */
 export function displayPredictions(predictions, container) {
-    // Remove previous results
-    container.replaceChildren();
-
-    for (const prediction of predictions) {
-        const item = document.createElement("p");
-
-        item.textContent =
-            `${prediction.category}: ${prediction.confidence.toFixed(2)}%`;
-
-        container.appendChild(item);
-    }
-
+    localize(container, () => {
+        container.replaceChildren();
+        for (const prediction of predictions) {
+            const item = document.createElement("p");
+            item.textContent = `${predictionLabel(prediction)}: ${formatPercent(prediction.confidence)}`;
+            container.appendChild(item);
+        }
+    });
 }
 
 /*
@@ -120,11 +165,12 @@ export function roundOverlayUrl(imageId, target) {
  */
 export function overlayLabel(target) {
     const methods = {
-        "hirescam-smoothed": "Smoothed HiResCAM",
+        "hirescam-smoothed": chooseLanguage("Izlīdzināta HiResCAM", "Smoothed HiResCAM"),
         hirescam: "HiResCAM"
     };
     const method = methods[target?.map_version] ?? "Grad-CAM";
-    return target ? `${method} overlay for ${target.category}` : `${method} overlay`;
+    const caption = chooseLanguage(`${method} siltumkarte`, `${method} heatmap`);
+    return target ? `${caption} · ${predictionLabel(target)}` : caption;
 }
 
 /*
@@ -137,7 +183,7 @@ export function setPracticeImageRatio(container, photo) {
 
 /*
  * Add the round scores and divide by the number of rounds.
- * Return text with two decimal places for the progress and history displays.
+ * Return the mean on the same 0–100 scale as the individual scores.
  */
 export function averageScore(rounds) {
     /*
@@ -145,5 +191,5 @@ export function averageScore(rounds) {
      * The result becomes the numerator of the average.
      */
     const total = rounds.reduce((sum, round) => sum + round.score, 0);
-    return (total / rounds.length).toFixed(2);
+    return total / rounds.length;
 }

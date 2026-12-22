@@ -19,7 +19,13 @@ COCO upload analysis loads the checkpoint from `models/tresnet_l_COCO__448_90_0.
 python app.py
 ```
 
-Open `http://127.0.0.1:5000/`
+Open `http://127.0.0.1:5000/`. The About tab opens first with the rules and category lists.
+
+## Interface languages
+
+The interface defaults to Latvian. The LV/EN switch in the header changes the text in place and remembers the selection in the browser's local storage. Static translations sit next to the Latvian text in the HTML templates. The browser scripts use [language.js](saliency_game/static/js/language.js) to refresh text generated during play.
+
+English displays the model's original category names. Latvian looks them up in [categories-lv.js](saliency_game/static/data/categories-lv.js). The same lookup serves the category lists, predictions, and saved round reviews. Keep the English keys so existing model results and history still match. If a label has no entry, the browser shows the original name.
 
 ## Project layout
 
@@ -32,11 +38,19 @@ Open `http://127.0.0.1:5000/`
 | `saliency_game/quiz.py` | Decoding saved heatmaps and calculating the Dice score |
 | `saliency_game/uploads.py` | Validating photos, choosing a model, and returning a practice round |
 | `saliency_game/models.py` | ImageNet, COCO, and heatmap rendering |
-| `saliency_game/templates/sections/` | Guess, Results, and Upload tab markup |
-| `saliency_game/static/js/` | `main.js` starts the browser code. `game.js`, `drawing.js`, `uploads.js`, and `history.js` handle the main features. |
+| `saliency_game/labels.py` | ImageNet labels shared by the classifier and the About tab |
+| `saliency_game/templates/sections/` | About, Guess, Results, and Upload tab markup |
+| `saliency_game/static/js/` | `main.js` starts the browser code and connects the tab modules |
 | `saliency_game/static/css/` | Shared and tab-specific styles |
 | `tools/` | Offline downloads, map generation, database imports, and diagnostics |
 
 Generated checkpoints and overlays are local data. The live quiz uses uploaded Storage objects. Completed session scores and selections are stored in the browser's IndexedDB.
+
+## Read one round from start to finish
+
+1. In `app.py`, follow `create_app()` to see which routes Flask registers.
+2. In `static/js/game.js`, read `startSession()` and `renderRound()` to see how the predictions appear before drawing. Follow `submitGuess()` into `shared.js` to see the scoring request sent to Flask.
+3. In `routes.py`, read `compare()`. Then follow `score_guess()` in `quiz.py` to the heatmap download in `storage.py` and back to `score_heatmap()` for the overlap calculation.
+4. For practice uploads, start with `analyze_image_upload()` in `uploads.py`. Read either classifier's `analyze()` method in `models.py` after you understand how the uploaded photo gets there.
 
 Flask receives HTTP requests. Supabase supplies saved predictions and files. Pillow opens and resizes images. NumPy handles the masks and heatmap arrays. PyTorch calculates gradients, and timm provides the architectures that match the pretrained weights. The browser uses its built-in Canvas and IndexedDB APIs for drawing and saved sessions.

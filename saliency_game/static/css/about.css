@@ -1,0 +1,93 @@
+/*
+ * Style the About introduction, mode guides, and expandable category lists.
+ * index.html loads this stylesheet alongside the shared styles in base.css.
+ */
+
+.about-intro {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    padding: clamp(24px, 5vw, 56px);
+    background: linear-gradient(125deg, var(--surface), var(--tint));
+}
+
+.about-intro h1 {
+    max-width: 20ch;
+    color: var(--accent);
+    text-wrap: balance;
+}
+
+.about-intro p,
+.about-section > p {
+    max-width: 72ch;
+    color: var(--muted);
+}
+
+.about-section {
+    display: grid;
+    gap: 14px;
+    margin-top: var(--space);
+}
+
+.about-modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 16px;
+}
+
+.about-modes h3 {
+    color: var(--accent);
+    font-size: 1.15rem;
+    margin-bottom: 8px;
+}
+
+.about-modes ol {
+    padding-inline-start: 1.4rem;
+}
+
+.about-modes li + li {
+    margin-top: 8px;
+}
+
+.about-note {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--tint);
+}
+
+.category-list {
+    min-width: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+}
+
+.category-list summary {
+    color: var(--accent);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.category-list a {
+    color: var(--accent);
+}
+
+.category-list summary + p {
+    margin-block: 8px 0;
+}
+
+.category-list[open] > summary {
+    margin-bottom: 10px;
+}
+
+.category-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 4px 24px;
+    max-height: 22rem;
+    margin-block: 0 12px;
+    padding-inline-start: 1.4rem;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}

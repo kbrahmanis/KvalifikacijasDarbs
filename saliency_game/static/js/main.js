@@ -1,11 +1,15 @@
 /*
  * Start the browser side of the game and connect its tabs and feature modules.
- * templates/index.html loads this file. It wires game.js, history.js, and uploads.js together.
+ * templates/index.html loads this file. It connects the About, Guess, Results, and Upload tabs.
  */
 
+import { setUpCategoryLists } from "./about.js";
 import { createGame } from "./game.js";
 import { createHistory } from "./history.js";
+import { setUpLanguageSwitch } from "./language.js";
 import { createUploads } from "./uploads.js";
+
+setUpLanguageSwitch();
 
 /*
  * Run this callback when history.js logs a finished session.
@@ -32,10 +36,10 @@ const game = createGame({
     onPracticeScored: uploads.showResults
 });
 
-const guessTab = document.getElementById("guessTab");
-const uploadTab = document.getElementById("uploadTab");
-const resultsTab = document.getElementById("resultsTab");
-const tabs = [guessTab, uploadTab, resultsTab];
+const tabs = [...document.querySelectorAll(".tabs [role='tab']")];
+
+setUpCategoryLists();
+document.getElementById("aboutPlayButton").addEventListener("click", () => showTab("guessTab"));
 
 /*
  * Show the requested tab's panel and hide the other panels.
