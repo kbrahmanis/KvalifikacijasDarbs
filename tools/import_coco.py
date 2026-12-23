@@ -1,6 +1,6 @@
 # Connect already uploaded COCO maps to existing image rows in Supabase.
 # Run this script from the command line with the manifest from tools/generate_coco.py.
-# saliency_game/storage.py reads the columns that this script updates.
+# saliency_game/storage.py reads the prediction rows that this script writes.
 
 import argparse
 import json
@@ -31,7 +31,7 @@ def find_object(paths, filename, bucket, prefix_option):
 
 
 # Validate the manifest and match every predicted class to its uploaded files.
-# Prepare the three COCO columns in the same prediction order for each image row.
+# Prepare one row per class in the same order as the manifest.
 def prepare_updates(manifest, heatmaps, overlays):
     images = manifest["images"]
     if not images:
@@ -49,19 +49,20 @@ def prepare_updates(manifest, heatmaps, overlays):
         if len(set(class_ids)) != 5:
             raise ValueError(f"{name}: duplicate COCO class IDs.")
 
-        # Build the same base filename used by the generator. The filename ties a map to its class.
-        stems = [f"{Path(name).stem}_class_{class_id}" for class_id in class_ids]
-        updates[name] = {
-            "coco_heatmap_paths": [
-                find_object(heatmaps, f"{stem}.npy", HEATMAP_BUCKET, "--heatmap-prefix")
-                for stem in stems
-            ],
-            "coco_overlay_paths": [
-                find_object(overlays, f"{stem}.png", OVERLAY_BUCKET, "--overlay-prefix")
-                for stem in stems
-            ],
-            "coco_predictions": predictions
-        }
+        rows = []
+        for prediction in predictions:
+            class_id = prediction["class_id"]
+            # The generator includes the class ID in both filenames.
+            stem = f"{Path(name).stem}_class_{class_id}"
+            rows.append({
+                "class_id": class_id,
+                "category": prediction["category"],
+                "confidence": prediction["confidence"],
+                "map_version": prediction.get("map_version"),
+                "heatmap_path": find_object(heatmaps, f"{stem}.npy", HEATMAP_BUCKET, "--heatmap-prefix"),
+                "overlay_path": find_object(overlays, f"{stem}.png", OVERLAY_BUCKET, "--overlay-prefix")
+            })
+        updates[name] = rows
     return updates
 
 
@@ -81,7 +82,7 @@ def main():
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--heatmap-prefix", default="heatmaps_coco", help="Folder inside the heatmaps bucket")
     parser.add_argument("--overlay-prefix", default="overlays_coco", help="Folder inside the overlays bucket")
-    parser.add_argument("--apply", action="store_true", help="Write the three COCO columns")
+    parser.add_argument("--apply", action="store_true", help="Replace the COCO prediction rows")
     args = parser.parse_args()
 
     try:
@@ -96,13 +97,11 @@ def main():
     print(f"Validated {len(updates)} image rows and {len(updates) * 5} overlay/heatmap pairs.")
     # The default mode validates the import without changing any database rows.
     if not args.apply:
-        print("Dry run complete. Add --apply to update the images table.")
+        print("Dry run complete. Add --apply to update the coco_predictions table.")
         return
 
-    for name, fields in updates.items():
-        rows = storage.update_image(name, fields)
-        if len(rows) != 1:
-            raise RuntimeError(f"Could not update {name}. Run again to finish the import.")
+    for name, predictions in updates.items():
+        storage.replace_coco_predictions(name, predictions)
 
     print(f"Updated COCO metadata for {len(updates)} images.")
 

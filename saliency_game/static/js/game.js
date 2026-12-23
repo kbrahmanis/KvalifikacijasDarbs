@@ -263,6 +263,7 @@ export function createGame({ onSessionCompleted, onPracticeScored }) {
             return;
         } else if (session.rounds.length === session.imageIds.length) {
             const completed = {
+                id: crypto.randomUUID(),
                 finishedAt: Date.now(),
                 mode: session.mode,
                 /*
