@@ -1,111 +1,171 @@
 /*
- * Save completed sessions in the browser and display the Results tab.
+ * Load and save completed sessions through Flask and display the Results tab.
  * main.js calls createHistory() and connects logSession() to game.js. This file uses
  * shared.js to find original photos and the heatmap for each round's saved target.
  */
 
 import {
-    averageScore, formatPercent, originalImageUrl, overlayLabel, predictionLabel, roundOverlayUrl
+    averageScore, formatPercent, getGameRounds, getGameSessions, originalImageUrl, overlayLabel,
+    predictionLabel, roundOverlayUrl, saveCompletedSession
 } from "./shared.js";
 import { chooseLanguage, languageLocale, localize, localizeText } from "./language.js";
 
 /*
- * Start loading browser history and connect the saved-session picker.
+ * Start loading the guest's history and connect the saved-session picker.
  * Return logSession() so main.js can connect the end of a quiz to the Results tab.
  */
 export function createHistory(onSessionLogged) {
     const status = document.getElementById("historyStatus");
     const picker = document.getElementById("historyPicker");
     const select = document.getElementById("historySelect");
-    const sessions = [];
-    let selectedSession = null;
-    let storageError = false;
-    const database = openHistoryDatabase();
-    const ready = loadHistory();
+    const loadRetry = document.getElementById("historyLoadRetry");
+    const saveNotice = document.getElementById("historySaveNotice");
+    const saveStatus = document.getElementById("historySaveStatus");
+    const saveRetry = document.getElementById("historySaveRetry");
+    const sessions = new Map();
+    let selectedId = null;
+    let detailRequest = 0;
+    let retryLoad = null;
+
+    function showHistoryStatus(message, retry = null) {
+        status.hidden = !message;
+        localizeText(status, message ?? "");
+        retryLoad = retry;
+        loadRetry.hidden = !retry;
+    }
+
+    function showSaveStatus() {
+        const selected = sessions.get(selectedId);
+        const message = selected?.saving
+            ? () => chooseLanguage("Saglabā sesiju…", "Saving session…")
+            : selected?.saveError;
+        saveNotice.hidden = !message;
+        saveRetry.hidden = !selected?.saveError;
+        localizeText(saveStatus, message ?? "");
+    }
 
     /*
-     * Read sessions from IndexedDB and put the most recent ones first.
-     * Update the picker and show the latest stored session when one is available.
+     * Load the saved summaries and select the newest session on page load.
+     * Keep any sessions completed while the list was loading.
      */
     async function loadHistory() {
+        showHistoryStatus(() => chooseLanguage("Ielādē sesiju vēsturi…", "Loading session history…"));
         try {
-            const saved = await readSessions(await database);
-            sessions.push(...saved.reverse());
+            for (const saved of await getGameSessions()) {
+                if (!sessions.has(saved.id)) sessions.set(saved.id, saved);
+            }
+            const newest = updatePicker();
+            if (selectedId) return;
+            if (newest) {
+                selectSession(newest);
+            } else {
+                showHistoryStatus(() =>
+                    chooseLanguage("Vēl nav saglabāta neviena sesija.", "No sessions have been logged yet."));
+            }
         } catch (error) {
-            storageError = true;
-            console.error("Could not load session history:", error);
+            if (selectedId) return;
+            showHistoryStatus(error.localizedMessage, loadHistory);
         }
-        updatePicker();
-        if (!selectedSession && sessions.length) selectSession(0);
     }
 
     /*
      * Refresh the session chooser with each session's date, mode, size, and average.
-     * Show the empty state or a browser storage message when appropriate.
+     * Return the newest session ID for the initial selection.
      */
     function updatePicker() {
-        picker.hidden = sessions.length === 0;
-        status.hidden = sessions.length > 0 && !storageError;
-        localizeText(status, () => storageError
-            ? chooseLanguage(
-                "Pārlūka krātuve nav pieejama. Dažas sesijas var būt pieejamas tikai līdz lapas aizvēršanai.",
-                "Browser storage is unavailable. Some sessions may only be available on this page."
-            )
-            : chooseLanguage("Vēl nav saglabāta neviena sesija.", "No sessions have been logged yet."));
+        const ordered = [...sessions.values()].sort((a, b) => new Date(b.finishedAt) - new Date(a.finishedAt));
+        picker.hidden = ordered.length === 0;
         select.replaceChildren();
-        /*
-         * Create one option from the fields stored for each finished session.
-         * Use that session's current position in the local list as the option value.
-         */
-        sessions.forEach(({ finishedAt, mode, rounds }, index) => {
+        for (const { id, finishedAt, mode, roundCount, averageScore } of ordered) {
             const option = document.createElement("option");
             const model = mode === "coco" ? "COCO" : "ImageNet";
-            option.value = String(index);
+            option.value = id;
             localizeText(option, () => {
                 const date = new Date(finishedAt).toLocaleString(languageLocale());
-                const count = chooseLanguage(`${rounds.length} attēli`, `${rounds.length} images`);
-                return `${date} · ${model} · ${count} · ${formatPercent(averageScore(rounds))}`;
+                const count = chooseLanguage(`${roundCount} attēli`, `${roundCount} images`);
+                return `${date} · ${model} · ${count} · ${formatPercent(averageScore)}`;
             });
             select.appendChild(option);
-        });
-        if (selectedSession) select.value = String(sessions.indexOf(selectedSession));
+        }
+        if (selectedId) select.value = selectedId;
+        return ordered[0]?.id;
     }
 
     /*
-     * Set the current session from its position in the local list.
-     * Update the picker and show that session's scores.
+     * Open the chosen session and ignore a response for an older selection.
+     * A session waiting to save can be viewed using the just-completed rounds.
      */
-    function selectSession(index) {
-        selectedSession = sessions[index];
-        select.value = String(index);
-        showSessionReview(selectedSession.rounds);
-    }
+    async function selectSession(id) {
+        const selected = sessions.get(id);
+        if (!selected) return;
+        const version = ++detailRequest;
+        selectedId = id;
+        select.value = id;
+        showSaveStatus();
+        if (selected.completed) {
+            showHistoryStatus(null);
+            showSessionReview(selected.completed.rounds);
+            return;
+        }
 
-    /*
-     * Add a new session to the Results tab and show it immediately.
-     * Wait for the history load to finish before writing the new entry to IndexedDB.
-     */
-    async function logSession(session) {
-        sessions.unshift(session);
-        updatePicker();
-        selectSession(0);
-        onSessionLogged();
-
-        await ready;
+        closeRoundReview();
+        sessionReview.hidden = true;
+        showHistoryStatus(() => chooseLanguage("Ielādē sesijas kārtas…", "Loading session rounds…"));
         try {
-            await saveSession(await database, session);
+            const rounds = await getGameRounds(id);
+            if (version !== detailRequest) return;
+            showHistoryStatus(null);
+            showSessionReview(rounds);
         } catch (error) {
-            storageError = true;
-            console.error("Could not save session history:", error);
-            updatePicker();
+            if (version !== detailRequest) return;
+            showHistoryStatus(error.localizedMessage, () => selectSession(id));
         }
     }
 
     /*
-     * Open the completed session selected in the dropdown.
-     * Convert the option's string value into its numeric position in the local list.
+     * Show a newly finished session immediately and save it in the background.
      */
-    select.addEventListener("change", () => selectSession(Number(select.value)));
+    function logSession(completed) {
+        const entry = {
+            id: completed.id,
+            finishedAt: completed.finishedAt,
+            mode: completed.mode,
+            roundCount: completed.rounds.length,
+            averageScore: averageScore(completed.rounds),
+            completed
+        };
+        sessions.set(entry.id, entry);
+        updatePicker();
+        selectSession(entry.id);
+        onSessionLogged();
+        persistSession(entry);
+    }
+
+    /*
+     * Keep a failed save in memory so the player can retry using the same ID.
+     */
+    async function persistSession(entry) {
+        entry.saving = true;
+        entry.saveError = null;
+        showSaveStatus();
+        try {
+            await saveCompletedSession(entry.completed);
+            delete entry.completed;
+        } catch (error) {
+            entry.saveError = error.localizedMessage;
+        } finally {
+            entry.saving = false;
+            showSaveStatus();
+        }
+    }
+
+    select.addEventListener("change", () => selectSession(select.value));
+    loadRetry.addEventListener("click", () => retryLoad?.());
+    saveRetry.addEventListener("click", () => {
+        const selected = sessions.get(selectedId);
+        if (selected?.completed && !selected.saving) persistSession(selected);
+    });
+    loadHistory();
     return { logSession };
 }
 
@@ -236,81 +296,4 @@ function closeRoundReview() {
     reviewOriginal.removeAttribute("src");
     reviewHeatmap.removeAttribute("src");
     reviewMask.style.maskImage = "";
-}
-
-// Save completed sessions in the browser so they survive a reload.
-/*
- * Open the browser-local saliency-game database.
- * Create an automatically numbered sessions store when IndexedDB first initializes it.
- */
-function openHistoryDatabase() {
-    /*
-     * Wrap the browser's database events in a Promise.
-     * The rest of the history code can then wait for the connection with await.
-     */
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open("saliency-game", 1);
-        /*
-         * Create the sessions store when the version-one database is set up.
-         * Let IndexedDB assign a new key for each completed session.
-         */
-        request.onupgradeneeded = () => {
-            request.result.createObjectStore("sessions", { autoIncrement: true });
-        };
-        /*
-         * Resolve the Promise when opening the database succeeds.
-         * Return the connection so later operations can use it.
-         */
-        request.onsuccess = () => resolve(request.result);
-        /*
-         * Reject the Promise if the browser cannot open the database.
-         * The history code can show the storage error to the player.
-         */
-        request.onerror = () => reject(request.error);
-    });
-}
-
-/*
- * Get every completed session from the browser's sessions store.
- * Return the entries once the read request succeeds.
- */
-function readSessions(database) {
-    /*
-     * Wrap the IndexedDB read request in a Promise.
-     * Use a read-only transaction because the saved entries are only being displayed.
-     */
-    return new Promise((resolve, reject) => {
-        const request = database.transaction("sessions").objectStore("sessions").getAll();
-        /*
-         * Resolve with the completed session records when the read succeeds.
-         * Use the list to populate the history picker.
-         */
-        request.onsuccess = () => resolve(request.result);
-        /*
-         * Reject with the database error if the read fails.
-         * Let loadHistory() handle the failed request.
-         */
-        request.onerror = () => reject(request.error);
-    });
-}
-
-/*
- * Append one completed session to IndexedDB.
- * Wait for the write transaction to finish before treating the session as saved.
- */
-function saveSession(database, session) {
-    /*
-     * Wrap the write transaction in a Promise.
-     * Wait for the whole transaction to commit so the result reports a completed write.
-     */
-    return new Promise((resolve, reject) => {
-        const transaction = database.transaction("sessions", "readwrite");
-        transaction.oncomplete = resolve;
-        /*
-         * Reject the save if IndexedDB rolls back the transaction.
-         * Let logSession() update the storage message.
-         */
-        transaction.onabort = () => reject(transaction.error);
-        transaction.objectStore("sessions").add(session);
-    });
 }

@@ -61,7 +61,7 @@ def score_guess(selection, image_id, class_id, version):
         heatmap = load_imagenet_heatmap(image_id)
     else:
         data = storage.download_coco_file(
-            image_id, class_id, version, "coco_heatmap_paths", "heatmaps"
+            image_id, class_id, version, "heatmap_path", "heatmaps"
         )
         heatmap = np.load(BytesIO(data), allow_pickle=False)
         # Bilinear resizing blends nearby heatmap values as it expands the small COCO grid.

@@ -4,7 +4,9 @@
  */
 
 #historyPicker,
-#historyStatus {
+#historyStatus,
+#historyLoadRetry,
+#historySaveNotice {
     margin-bottom: 18px;
 }
 

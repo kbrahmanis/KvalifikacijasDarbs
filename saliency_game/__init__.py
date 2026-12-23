@@ -9,6 +9,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask
 
+from .history import history
 from .routes import routes
 from .uploads import UploadAnalyzer, UploadRequest, uploads
 
@@ -26,6 +27,12 @@ def create_app(config=None):
     # Flask uses the package name to locate templates and static files.
     app = Flask(__name__)
     app.request_class = UploadRequest
+    app.config.update(
+        SECRET_KEY=os.environ.get("FLASK_SECRET_KEY"),
+        SESSION_COOKIE_NAME="saliency_game_guest",
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("FLASK_SECURE_COOKIE") == "1",
+    )
 
     default_checkpoint = PROJECT_ROOT / "models" / COCO_CHECKPOINT_NAME
     app.config["COCO_CHECKPOINT_PATH"] = os.environ.get(
@@ -37,5 +44,6 @@ def create_app(config=None):
     # The analyzer loads and caches each model when an upload first needs it.
     app.extensions["upload_analyzer"] = UploadAnalyzer(app.config["COCO_CHECKPOINT_PATH"])
     app.register_blueprint(routes)
+    app.register_blueprint(history)
     app.register_blueprint(uploads)
     return app

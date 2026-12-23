@@ -25,18 +25,12 @@ def get_supabase():
     return create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
 
 
-def image_row(column, value, fields):
-    """Return the requested fields from the first matching images row.
+def _first_row(query):
+    """Return the first row for a lookup.
 
     Raise FileNotFoundError when no row matches so the routes can return a 404.
     """
-    rows = (
-        get_supabase().table("images")
-        .select(fields)
-        .eq(column, value)
-        .limit(1)
-        .execute().data
-    )
+    rows = query.limit(1).execute().data
     if not rows:
         raise FileNotFoundError
     return rows[0]
@@ -55,10 +49,47 @@ def download(bucket, object_path):
         raise
 
 
+def download_original_image(filename):
+    """Find an original photo by its quiz filename and download its JPEG."""
+    row = _first_row(get_supabase().table("images").select("image_path").eq("name", filename))
+    return download("images", row["image_path"])
+
+
+def _imagenet_result(filename, field):
+    """Read an ImageNet result field by joining its image ID to the quiz filename."""
+    return _first_row(
+        get_supabase().table("imagenet_results")
+        .select(f"{field},images!inner(name)")
+        .eq("images.name", filename)
+    )[field]
+
+
+def load_imagenet_predictions(filename):
+    """Return the saved ImageNet predictions in their original order."""
+    return _imagenet_result(filename, "predictions")
+
+
+def download_imagenet_overlay(filename):
+    """Download the ImageNet overlay registered at the expected Storage path."""
+    row = _first_row(
+        get_supabase().table("imagenet_results")
+        .select("overlay_path")
+        .eq("overlay_path", f"overlays/{filename}")
+    )
+    return download("overlays", row["overlay_path"])
+
+
+def download_imagenet_heatmap(image_id):
+    """Download the ImageNet heatmap for the image number used by the game."""
+    path = _imagenet_result(f"image_{image_id}.jpg", "heatmap_path")
+    return download("heatmaps", path)
+
+
 def load_coco_predictions():
     """Build the playable COCO catalog from saved predictions.
 
-    Read rows in pages and use the number in each image filename as its key.
+    Join to the original filenames and group rows by quiz image number.
+    Read in rank order so the browser still shows the top prediction first.
     """
     catalog = {}
     offset = 0
@@ -66,17 +97,21 @@ def load_coco_predictions():
         # Supabase includes the last index of a range.
         last_index = offset + PAGE_SIZE - 1
         rows = (
-            get_supabase().table("images")
-            .select("name,coco_predictions")
-            .not_.is_("coco_predictions", "null")
-            .order("id")
+            get_supabase().table("coco_predictions")
+            .select("class_id,category,confidence,map_version,images!inner(name)")
+            .order("image_id")
+            .order("rank")
             .range(offset, last_index)
             .execute().data
         )
-        for row in rows:
-            match = re.fullmatch(IMAGE_PATTERN, row["name"])
+        for prediction in rows:
+            filename = prediction.pop("images")["name"]
+            match = re.fullmatch(IMAGE_PATTERN, filename)
             if match:
-                catalog[int(match.group(1))] = row["coco_predictions"]
+                if prediction["map_version"] is None:
+                    # Older rounds use URLs without a version segment.
+                    prediction.pop("map_version")
+                catalog.setdefault(int(match.group(1)), []).append(prediction)
         if len(rows) < PAGE_SIZE:
             return catalog
         offset += PAGE_SIZE
@@ -85,25 +120,20 @@ def load_coco_predictions():
 def download_coco_file(image_id, class_id, version, column, bucket):
     """Find and download the heatmap or overlay for one COCO prediction.
 
-    Match the class ID and map version against the predictions in the image row.
+    The prediction row contains both file paths. The number in the URL is
+    part of the original filename, which can differ from its database ID.
     """
-    row = image_row("name", f"image_{image_id}.jpg", f"coco_predictions,{column}")
-    predictions = row["coco_predictions"] or []
-    paths = row[column] or []
-    # Each stored file path sits at the same index as its prediction.
-    for prediction, path in zip(predictions, paths):
-        if prediction["class_id"] == class_id and prediction.get("map_version") == version:
-            return download(bucket, path)
-    raise FileNotFoundError
-
-
-def download_imagenet_heatmap(image_id):
-    """Read the stored ImageNet heatmap as bytes.
-
-    Look up its object path by quiz image number.
-    """
-    row = image_row("name", f"image_{image_id}.jpg", "heatmap_path")
-    return download("heatmaps", row["heatmap_path"])
+    query = (
+        get_supabase().table("coco_predictions")
+        .select(f"{column},images!inner(name)")
+        .eq("images.name", f"image_{image_id}.jpg")
+        .eq("class_id", class_id)
+    )
+    if version is None:
+        query = query.is_("map_version", "null")
+    else:
+        query = query.eq("map_version", version)
+    return download(bucket, _first_row(query)[column])
 
 
 def has_images():
@@ -184,22 +214,75 @@ def find_image_names(names):
     return found
 
 
-def upsert_images(records):
-    """Insert or update image metadata and return the rows Supabase reports.
+def save_imagenet_results(records):
+    """Write the photos and their ImageNet results as one batch."""
+    get_supabase().rpc("save_imagenet_results", {"p_images": records}).execute()
 
-    Use the unique image name as the conflict key and preserve database defaults
-    for missing fields on insert.
-    """
-    return (
-        get_supabase().table("images")
-        .upsert(records, on_conflict="name", default_to_null=False)
-        .execute().data
+
+def replace_coco_predictions(name, predictions):
+    """Replace all five predictions for one image in a single database operation."""
+    get_supabase().rpc(
+        "replace_coco_predictions", {"p_image_name": name, "p_predictions": predictions}
+    ).execute()
+
+
+def list_game_sessions(player_id):
+    """Return the guest's finished-session summaries, newest first."""
+    summaries = []
+    offset = 0
+    while True:
+        rows = (
+            get_supabase().table("game_sessions")
+            .select("id,mode,finished_at,rounds(score)")
+            .eq("player_id", player_id)
+            .order("finished_at", desc=True)
+            .order("id", desc=True)
+            .range(offset, offset + PAGE_SIZE - 1)
+            .execute().data
+        )
+        for row in rows:
+            scores = [item["score"] for item in row["rounds"]]
+            summaries.append({
+                "id": row["id"],
+                "mode": row["mode"],
+                "finishedAt": row["finished_at"],
+                "roundCount": len(scores),
+                "averageScore": sum(scores) / len(scores),
+            })
+        if len(rows) < PAGE_SIZE:
+            return summaries
+        offset += PAGE_SIZE
+
+
+def load_game_rounds(player_id, session_id):
+    """Load one owned session and return the round shape used by the Results tab."""
+    saved = _first_row(
+        get_supabase().table("game_sessions")
+        .select("rounds(round_number,score,selection_png,class_id,category,map_version,images(name))")
+        .eq("player_id", player_id)
+        .eq("id", session_id)
     )
+    rounds = []
+    for row in sorted(saved["rounds"], key=lambda item: item["round_number"]):
+        image_number = re.fullmatch(IMAGE_PATTERN, row["images"]["name"])
+        target = None
+        if row["class_id"] is not None:
+            target = {key: row[key] for key in ("class_id", "category", "map_version")}
+        rounds.append({
+            "imageId": int(image_number.group(1)),
+            "score": row["score"],
+            "selection": row["selection_png"],
+            "target": target,
+        })
+    return rounds
 
 
-def update_image(name, fields):
-    """Update an image row by name.
-
-    Return the rows Supabase reports so the importer can check the write count.
-    """
-    return get_supabase().table("images").update(fields).eq("name", name).execute().data
+def save_game_session(player_id, completed):
+    """Save the guest, session and round rows in one PostgreSQL transaction."""
+    get_supabase().rpc("save_game_session", {
+        "p_player_id": player_id,
+        "p_session_id": completed["id"],
+        "p_mode": completed["mode"],
+        "p_finished_at": completed["finished_at"],
+        "p_rounds": completed["rounds"],
+    }).execute()

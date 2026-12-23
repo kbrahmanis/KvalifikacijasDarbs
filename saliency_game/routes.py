@@ -12,6 +12,7 @@ from flask import Blueprint, current_app, jsonify, render_template, request, sen
 from PIL import Image
 
 from . import quiz, storage
+from .history import guest_player_id
 from .labels import IMAGENET_LABELS_URL, get_imagenet_labels
 from .responses import api_error
 
@@ -28,6 +29,8 @@ def index():
 
     About opens first, with Guess, Upload image, and Results available as other tabs.
     """
+    if current_app.secret_key:
+        guest_player_id()
     return render_template("index.html", imagenet_labels_url=IMAGENET_LABELS_URL)
 
 
@@ -54,8 +57,7 @@ def original_image(filename):
     if not re.fullmatch(storage.IMAGE_PATTERN, filename):
         return api_error("Nederīgs attēla nosaukums.", "Invalid image name.", 400)
     try:
-        row = storage.image_row("name", filename, "image_path")
-        data = storage.download("images", row["image_path"])
+        data = storage.download_original_image(filename)
         return send_file(BytesIO(data), mimetype="image/jpeg")
     except FileNotFoundError:
         return api_error("Attēls nav atrasts.", "Image not found.", 404)
@@ -68,13 +70,12 @@ def original_image(filename):
 def imagenet_overlay(filename):
     """Send the precomputed ImageNet overlay as PNG.
 
-    Use the expected overlay path to find the matching image row.
+    Use the expected overlay path to find the matching ImageNet result.
     """
     if not re.fullmatch(OVERLAY_PATTERN, filename):
         return api_error("Nederīgs siltumkartes nosaukums.", "Invalid heatmap file name.", 400)
     try:
-        row = storage.image_row("overlay_path", f"overlays/{filename}", "overlay_path")
-        data = storage.download("overlays", row["overlay_path"])
+        data = storage.download_imagenet_overlay(filename)
         return send_file(BytesIO(data), mimetype="image/png")
     except FileNotFoundError:
         return api_error("Siltumkarte nav atrasta.", "Heatmap not found.", 404)
@@ -92,8 +93,7 @@ def imagenet_predictions(image_name):
     if not re.fullmatch(storage.IMAGE_PATTERN, image_name):
         return api_error("Nederīgs attēla nosaukums.", "Invalid image name.", 400)
     try:
-        row = storage.image_row("name", image_name, "predictions")
-        return jsonify(row["predictions"])
+        return jsonify(storage.load_imagenet_predictions(image_name))
     except FileNotFoundError:
         return api_error("Prognozes nav atrastas.", "Predictions not found.", 404)
     except Exception:
@@ -127,7 +127,7 @@ def coco_overlay(image_id, class_id, version=None):
         return api_error("Siltumkarte nav atrasta.", "Heatmap not found.", 404)
     try:
         data = storage.download_coco_file(
-            image_id, class_id, version, "coco_overlay_paths", "overlays"
+            image_id, class_id, version, "overlay_path", "overlays"
         )
         return send_file(BytesIO(data), mimetype="image/png")
     except FileNotFoundError:

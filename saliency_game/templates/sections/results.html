@@ -8,9 +8,14 @@
         <h1 data-en="Session results">Sesiju rezultāti</h1>
     </header>
     <p id="historyStatus" class="notice surface" role="status"></p>
+    <button id="historyLoadRetry" type="button" data-en="Retry loading history" hidden>Ielādēt vēsturi vēlreiz</button>
     <div id="historyPicker" class="field surface" hidden>
         <label for="historySelect" data-en="Completed sessions">Pabeigtās sesijas</label>
         <select id="historySelect"></select>
+    </div>
+    <div id="historySaveNotice" class="field surface notice" hidden>
+        <p id="historySaveStatus" role="status"></p>
+        <button id="historySaveRetry" type="button" data-en="Retry saving session" hidden>Saglabāt sesiju vēlreiz</button>
     </div>
     <section id="sessionReview" class="surface" aria-labelledby="reviewHeading" hidden>
         <h2 id="reviewHeading" tabindex="-1" data-en="Session summary">Sesijas kopsavilkums</h2>

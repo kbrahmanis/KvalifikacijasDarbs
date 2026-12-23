@@ -77,6 +77,33 @@ export function getCocoCatalog() {
 }
 
 /*
+ * Request lightweight summaries for the current browser's completed sessions.
+ */
+export function getGameSessions() {
+    return requestJson("/api/sessions", undefined,
+        () => chooseLanguage("Neizdevās ielādēt sesiju vēsturi.", "Could not load session history."));
+}
+
+/*
+ * Load the scores and drawings only for the session the player opens.
+ */
+export function getGameRounds(id) {
+    return requestJson(`/api/sessions/${encodeURIComponent(id)}`, undefined,
+        () => chooseLanguage("Neizdevās ielādēt sesijas kārtas.", "Could not load the session rounds."));
+}
+
+/*
+ * Send a completed game to Flask using the browser's guest cookie.
+ */
+export function saveCompletedSession(completed) {
+    return requestJson("/api/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(completed)
+    }, () => chooseLanguage("Neizdevās saglabāt sesiju.", "Could not save the session."));
+}
+
+/*
  * Request the saved ImageNet predictions for one quiz image.
  * The game displays them before the player draws a guess.
  */
